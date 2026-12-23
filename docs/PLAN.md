@@ -9,7 +9,7 @@ user request
     |
   cli.py ------> agent.py  (hand-written tool-calling loop) <----> Claude API
                     |
-                 tools.py  (schemas, validation, dispatch)
+                 tools/    (schemas, validation, dispatch)
                     |
       +-------------+----------------------+
  search_mercari   get_item_details   present_recommendations
@@ -63,12 +63,12 @@ Spec: `docs/specs/001-mercari-data-layer.md`
 
 **Done when:** offline tests pass on fixtures covering normal, empty, and missing-field responses, and a live test returns listings within the filters plus one seller rating.
 
-### Phase 2: Tools
-Files: `tools.py`
-- [ ] Schemas whose descriptions tell the model when to use each tool
-- [ ] Validate inputs with Pydantic; return errors the model can act on
-- [ ] Drop sold and over-budget items, trim long descriptions, and cap result counts
-- [ ] Check recommendations: opened items only, no duplicates, within budget
+### Phase 2: Tools (done)
+Spec: `docs/specs/002-agent-tools.md`
+- [x] Schemas whose descriptions tell the model when to use each tool
+- [x] Validate inputs with Pydantic; return errors the model can act on
+- [x] Drop sold and over-budget items, trim long descriptions, and cap result counts
+- [x] Check recommendations: opened items only, no duplicates, within budget
 
 **Done when:** each tool has tests for valid input, invalid input, and scraper failure, using a fake scraper.
 

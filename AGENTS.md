@@ -34,6 +34,7 @@ Run **format check + lint + typecheck + tests** before calling any change done (
   - `models.py`, `errors.py`: shared types, with no knowledge of Mercari's JSON
   - `scraper.py`: ties together `urls.py`, `parsing.py` (the only place with Mercari field names), and a page loader
   - `browser.py` opens pages; `loading.py` wraps it with delay and retry
+  - `tools/`: what the model can call. The agent loop uses only `Toolbox`; each tool has its own file, and `session.py` remembers what was found and opened.
 - `scripts/capture_fixtures.py`: refreshes the fixtures from the live site
 - `tests/`: offline tests; `tests/fixtures/` holds trimmed, anonymised Mercari responses
 - `docs/PLAN.md`: phases and exit criteria; `docs/specs/`: per-feature specs; `docs/decisions/`: ADRs

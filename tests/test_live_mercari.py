@@ -1,14 +1,18 @@
-"""AC12 to AC14: the real site still behaves as expected. Run: pytest -m live
+"""The real site still behaves as expected (spec 001 AC12 to AC14, spec 002 AC15).
+
+Run: pytest -m live
 
 These check properties, never specific listings, because results change constantly.
 """
 
+import json
 from collections.abc import Iterator
 
 import pytest
 
 from mercari_shopper.models import Condition, ListingKind, SearchQuery
 from mercari_shopper.scraper import MercariScraper
+from mercari_shopper.tools import Toolbox
 
 pytestmark = pytest.mark.live
 
@@ -43,3 +47,24 @@ def test_shops_listing_opens(mercari: MercariScraper) -> None:
     detail = mercari.get_listing(summary.id, summary.kind)
     assert detail.id == summary.id
     assert detail.description
+
+
+def test_tools_produce_a_recommendation(mercari: MercariScraper) -> None:
+    budget = 8000
+    toolbox = Toolbox.for_source(mercari)
+    found = toolbox.run("search_mercari", {"keyword": "ワイヤレスイヤホン", "price_max": budget})
+    item_id = json.loads(found.content)["listings"][0]["item_id"]
+    assert not toolbox.run("get_item_details", {"item_id": item_id}).is_error
+
+    result = toolbox.run(
+        "present_recommendations",
+        {
+            "budget_max_yen": budget,
+            "picks": [{"item_id": item_id, "reasons": ["test"], "drawbacks": []}],
+            "shortfall_reason": "test",
+        },
+    )
+    assert result.recommendations is not None, result.content
+    listing = result.recommendations.picks[0].listing
+    assert listing.id == item_id
+    assert listing.price_yen <= budget

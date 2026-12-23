@@ -7,6 +7,14 @@ from typing import Any
 
 import pytest
 
+from mercari_shopper.models import (
+    Condition,
+    ListingDetail,
+    ListingKind,
+    ListingSummary,
+    SearchQuery,
+)
+
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
@@ -33,3 +41,40 @@ class FakePageLoader:
 
     def close(self) -> None:
         self.closed = True
+
+
+def make_listing(item_id: str = "m1", **changes: Any) -> ListingDetail:
+    """An ordinary listing that every rule accepts, unless `changes` says otherwise."""
+    fields: dict[str, Any] = {
+        "id": item_id,
+        "kind": ListingKind.INDIVIDUAL,
+        "name": f"テスト商品 {item_id}",
+        "price_yen": 5000,
+        "url": f"https://jp.mercari.com/item/{item_id}",
+        "condition": Condition.GOOD,
+        "description": "テスト用の説明文です。",
+        "is_available": True,
+    }
+    return ListingDetail(**{**fields, **changes})
+
+
+class FakeListingSource:
+    """A `ListingSource` holding fixed listings. Set `error` to make every call fail."""
+
+    def __init__(self, *listings: ListingDetail) -> None:
+        self.listings = list(listings)
+        self.error: Exception | None = None
+        self.queries: list[SearchQuery] = []
+        self.opened: list[tuple[str, ListingKind]] = []
+
+    def search(self, query: SearchQuery) -> list[ListingSummary]:
+        self.queries.append(query)
+        if self.error:
+            raise self.error
+        return list(self.listings)
+
+    def get_listing(self, listing_id: str, kind: ListingKind) -> ListingDetail:
+        self.opened.append((listing_id, kind))
+        if self.error:
+            raise self.error
+        return next(listing for listing in self.listings if listing.id == listing_id)
