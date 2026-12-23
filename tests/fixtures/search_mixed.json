@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": "m00000000001",
+      "name": "テスト商品 1",
+      "status": "ITEM_STATUS_ON_SALE",
+      "price": "1899",
+      "itemType": "ITEM_TYPE_MERCARI",
+      "itemConditionId": "1",
+      "shippingPayerId": "2",
+      "itemBrand": {
+        "id": "4109",
+        "name": "Starbucks",
+        "subName": "Starbucks"
+      },
+      "auction": null,
+      "isNoPrice": false
+    },
+    {
+      "id": "FakeShopsProduct000002",
+      "name": "テスト商品 2",
+      "status": "ITEM_STATUS_ON_SALE",
+      "price": "1499",
+      "itemType": "ITEM_TYPE_BEYOND",
+      "itemConditionId": "1",
+      "shippingPayerId": "0",
+      "itemBrand": null,
+      "auction": null,
+      "isNoPrice": false
+    },
+    {
+      "id": "m00000000003",
+      "name": "テスト商品 3",
+      "status": "ITEM_STATUS_ON_SALE",
+      "price": "4300",
+      "itemType": "ITEM_TYPE_MERCARI",
+      "itemConditionId": "3",
+      "shippingPayerId": "2",
+      "itemBrand": {
+        "id": "572",
+        "name": "THE NORTH FACE",
+        "subName": "THE NORTH FACE"
+      },
+      "auction": {
+        "id": "1",
+        "bidDeadline": "2026-12-24T11:58:00Z",
+        "totalBid": "26",
+        "highestBid": "4300",
+        "initialPrice": "300",
+        "state": "STATE_UNSPECIFIED"
+      },
+      "isNoPrice": false
+    }
+  ]
+}

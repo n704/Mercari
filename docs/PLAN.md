@@ -54,12 +54,12 @@ If time runs short, cut in this order: offline demo mode, interactive follow-ups
 ### Phase 0: Harness (done)
 Tooling, project skeleton, plan, and a live check that the data can be retrieved.
 
-### Phase 1: Mercari data layer
-Files: `models.py`, `scraper.py`, `tests/fixtures/`
-- [ ] Pydantic models: `SearchQuery`, `ListingSummary`, `ListingDetail`, `SellerRating`
-- [ ] Build search URLs; confirm `price_min` and sort parameters on the live site
-- [ ] Parse search and item responses, including Mercari Shops listings, whose item pages may differ
-- [ ] Delay between page loads, timeouts, one retry, and distinct errors for blocked, timed out, and changed format
+### Phase 1: Mercari data layer (done)
+Spec: `docs/specs/001-mercari-data-layer.md`
+- [x] Pydantic models: `SearchQuery`, `ListingSummary`, `ListingDetail`, `SellerRating`
+- [x] Build search URLs; confirm `price_min` and sort parameters on the live site
+- [x] Parse search and item responses, including Mercari Shops listings, whose item pages may differ
+- [x] Delay between page loads, timeouts, one retry, and distinct errors for blocked, timed out, and changed format
 
 **Done when:** offline tests pass on fixtures covering normal, empty, and missing-field responses, and a live test returns listings within the filters plus one seller rating.
 

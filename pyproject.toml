@@ -13,7 +13,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 python_version = "3.10"
 strict = true
 mypy_path = "src"
-files = ["src", "tests"]
+files = ["src", "tests", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

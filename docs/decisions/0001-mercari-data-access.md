@@ -1,6 +1,6 @@
 # 0001: Read Mercari data through a headless browser
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-23
 
 ## Context
@@ -12,15 +12,21 @@ Checked against the live site on 2026-12-23:
 | Calling the search API directly | A bare request to `api.mercari.jp/v2/entities:search` returned 400. It would mean imitating Mercari's own client against an undocumented API. |
 | Headless Chromium via Playwright | Works. The page's own search response has 120 listings; the first load took about 5 s, an item page about 3 s. |
 
-`robots.txt` on `jp.mercari.com` does not disallow `/search` or `/item/`. It does disallow `/v2/` on that host. Mercari's terms of service have not been reviewed.
+`robots.txt` on `jp.mercari.com` does not disallow `/search`, `/item/`, or `/shops/product/`. It does disallow `/v2/` on that host. Mercari's terms of service have not been reviewed.
 
 ## Decision
-Use Playwright to open the public search and item pages, and read the JSON responses those pages request (`entities:search` and `items/get`) with `page.expect_response`.
+Use Playwright to open three kinds of public page, and read the JSON each one requests, with `page.expect_response`:
 
-Filters go in the page URL: `keyword`, `status=on_sale`, `price_min`, `price_max`, `item_condition_id`. A live search confirmed that the keyword, status, maximum price, and condition filters are applied; `price_min` and sort order still need checking.
+| Page | Address | Response |
+|---|---|---|
+| Search | `/search` | `entities:search` |
+| Individual seller's listing | `/item/{id}` | `items/get` |
+| Mercari Shops (business) listing | `/shops/product/{id}` | `marketplaces/shops/products/{id}` |
+
+Filters and sorting go in the search page's address: `keyword`, `status=on_sale`, `price_min`, `price_max`, `item_condition_id`, `sort`, `order`. Live searches confirmed that they are applied.
 
 - Search results give ID, name, price, condition ID, brand, and shipping payer.
-- Item pages add description, condition label, shipping time, likes, and seller rating counts and stars. Seller ratings are **only** available here.
+- Listing pages add description, condition label, shipping time, likes, and seller rating counts and stars. Seller ratings are **only** available here.
 
 ## Consequences
 - Structured data, with no CSS selectors to maintain.

@@ -1,0 +1,54 @@
+{
+  "data": {
+    "id": "m00000000001",
+    "name": "テスト商品",
+    "description": "テスト用の説明文です。",
+    "status": "on_sale",
+    "price": 4300,
+    "item_condition": {
+      "id": 3,
+      "name": "目立った傷や汚れなし",
+      "subname": "細かな使用感・傷・汚れはあるが、目立たない"
+    },
+    "item_brand": {
+      "id": 572,
+      "name": "THE NORTH FACE",
+      "sub_name": "THE NORTH FACE"
+    },
+    "shipping_payer": {
+      "id": 2,
+      "name": "送料込み(出品者負担)",
+      "code": "seller"
+    },
+    "shipping_duration": {
+      "id": 2,
+      "name": "2~3日で発送",
+      "min_days": 2,
+      "max_days": 3
+    },
+    "shipping_from_area": {
+      "id": 23,
+      "name": "愛知県"
+    },
+    "num_likes": 70,
+    "auction_info": {
+      "id": "1",
+      "start_time": 1797997217,
+      "expected_end_time": 1798113480,
+      "total_bids": 26,
+      "initial_price": 300,
+      "highest_bid": 4300,
+      "state": "STATE_ONGOING",
+      "auction_type": "AUCTION_TYPE_NORMAL"
+    },
+    "seller": {
+      "star_rating_score": 4.5,
+      "num_ratings": 51,
+      "ratings": {
+        "good": 46,
+        "normal": 4,
+        "bad": 1
+      }
+    }
+  }
+}

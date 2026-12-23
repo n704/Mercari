@@ -1,0 +1,47 @@
+{
+  "name": "FakeShopsProduct000001",
+  "displayName": "テスト商品",
+  "price": "1300",
+  "productTags": [
+    "sold_out"
+  ],
+  "productDetail": {
+    "description": "テスト用の説明文です。",
+    "brand": null,
+    "condition": {
+      "displayName": "新品、未使用",
+      "description": ""
+    },
+    "shippingPayer": {
+      "shippingPayerId": "1",
+      "displayName": "送料込み(出品者負担)",
+      "code": "SELLER"
+    },
+    "shippingDuration": {
+      "shippingDurationId": "2",
+      "displayName": "2〜3日で発送",
+      "minDays": 2,
+      "maxDays": 3
+    },
+    "shippingFromArea": {
+      "shippingAreaCode": "jp36",
+      "displayName": "徳島県"
+    },
+    "auction": null,
+    "productStats": {
+      "likesCount": 6
+    },
+    "variants": [
+      {
+        "quantity": "0",
+        "soldOut": true
+      }
+    ],
+    "shop": {
+      "shopStats": {
+        "score": 5,
+        "reviewCount": "307"
+      }
+    }
+  }
+}
