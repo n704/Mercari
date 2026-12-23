@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=9.2,<10           # Tests
+ruff>=0.17,<0.18          # Lint and format
+mypy>=2.5,<3              # Type checking
