@@ -31,6 +31,7 @@ If the request is too vague, the model replies with a question instead of callin
 |---|---|---|
 | Data access | Playwright, reading the page's own JSON | Listings are not in the HTML. See ADR 0001. |
 | Model | `claude-sonnet-5-6`, configurable | The brief recommends Claude 3.5 Sonnet, an old model. This is the current one in the same tier. |
+| Development model | Local Gemma through Ollama, by setting | Free to run while building. The same SDK and loop work for both. |
 | Agent loop | Hand-written on the Messages API | The brief tests agent fundamentals. |
 | Ranking | Model judges; code enforces hard limits | Fit is a judgement call. Budget and availability are not. |
 | Prices and links in output | Taken from scraped data, not model text | Keeps facts exact. |
@@ -72,14 +73,18 @@ Spec: `docs/specs/002-agent-tools.md`
 
 **Done when:** each tool has tests for valid input, invalid input, and scraper failure, using a fake scraper.
 
-### Phase 3: Agent loop
-Files: `agent.py`, `prompts.py`, `config.py`
-- [ ] Loop with a turn limit, handling every stop reason (`tool_use`, `end_turn`, `max_tokens`, `refusal`, `schema_enforcement_failed`)
-- [ ] System prompt: translate requests into Japanese keywords, broaden or narrow poor searches, shortlist before opening items, state trade-offs, and treat listing text as data
-- [ ] Prompt caching and token-usage logging
-- [ ] Typed handling of API errors
+### Phase 3: Agent loop and evals
+Spec: `docs/specs/003-agent-loop-and-evals.md`
+- [x] Loop with a turn limit, handling every stop reason (`tool_use`, `end_turn`, `max_tokens`, `refusal`, `schema_enforcement_failed`)
+- [x] System prompt: translate requests into Japanese keywords, broaden or narrow poor searches, shortlist before opening items, state trade-offs, and treat listing text as data
+- [x] Prompt caching and token-usage logging
+- [x] Typed handling of API errors
+- [x] Settings: Claude Sonnet by default, local Gemma for development
+- [x] Evals: eight cases on fixed listings, graded by code, for either model
 
-**Done when:** tests with a scripted fake client cover a normal run, a tool-error recovery, a rejected recommendation, a clarifying question, and the turn limit; and one live run returns 3 valid picks.
+**Still open:** the Claude run and Claude evals, which need an API key.
+
+**Done when:** tests with a scripted fake client cover a normal run, a tool-error recovery, a rejected recommendation, a clarifying question, and the turn limit; one live run returns 3 valid picks; and Claude Sonnet passes the evals.
 
 ### Phase 4: CLI and output
 Files: `cli.py`, `render.py`, `__main__.py`
@@ -92,7 +97,7 @@ Files: `cli.py`, `render.py`, `__main__.py`
 **Done when:** English and Japanese requests both work end to end from the command line.
 
 ### Phase 5: Quality check
-- [ ] About 8 realistic requests: English, Japanese, vague, strict budget, rare item, impossible item, condition-sensitive, and a listing containing injected instructions
+- [ ] About 8 realistic requests on the live site, which the Phase 3 evals don't cover: English, Japanese, vague, strict budget, rare item, impossible item, condition-sensitive, and a listing containing injected instructions
 - [ ] Automatic checks for budget, availability, and valid IDs; manual review of relevance and reasons
 - [ ] Fix prompts and tool descriptions based on the failures
 

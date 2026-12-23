@@ -28,7 +28,11 @@ class SearchInput(ToolInput):
     price_max: Annotated[int | None, Field(description="Highest price in yen.")] = None
     conditions: Annotated[
         tuple[ConditionName, ...],
-        Field(description="Accepted conditions, listed here best to worst. Leave empty for any."),
+        Field(
+            description="Every accepted condition, listed here best to worst. Only these exact "
+            "ones are returned, so for a minimum include all better ones too: 'good condition' "
+            "means new, like_new, and good. Leave empty for any."
+        ),
     ] = ()
     sort: Annotated[SortOrder, Field(description="Order of the results.")] = SortOrder.RELEVANCE
 

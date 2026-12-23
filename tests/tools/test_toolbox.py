@@ -45,6 +45,13 @@ def test_definitions() -> None:
         assert all(schema["additionalProperties"] is False for schema in schemas)
 
 
+def test_definitions_have_no_references() -> None:
+    text = json.dumps(Toolbox.for_source(FakeListingSource()).definitions())
+    assert "$ref" not in text
+    assert "$defs" not in text
+    assert '"drawbacks"' in text  # the nested part is still there
+
+
 def test_definitions_are_identical_every_time() -> None:
     first, second = (
         json.dumps(Toolbox.for_source(FakeListingSource()).definitions()) for _ in range(2)

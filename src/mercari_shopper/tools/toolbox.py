@@ -5,7 +5,7 @@ from typing import Any
 
 from anthropic import transform_schema
 from anthropic.types import ToolParam
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from mercari_shopper.errors import MercariError
 from mercari_shopper.interfaces import ListingSource
@@ -38,6 +38,11 @@ class Toolbox:
         """Call before each new user message."""
         self._session.start_request()
 
+    @property
+    def has_opened_items(self) -> bool:
+        """Whether any listing was opened for the current request."""
+        return self._session.has_opened_items
+
     def definitions(self) -> list[ToolParam]:
         """The tools in the format of the Messages API.
 
@@ -47,7 +52,7 @@ class Toolbox:
             {
                 "name": tool.name,
                 "description": tool.description,
-                "input_schema": transform_schema(tool.input_model),
+                "input_schema": _input_schema(tool.input_model),
                 "strict": True,
             }
             for tool in self._tools.values()
@@ -76,3 +81,27 @@ class Toolbox:
                 if isinstance(error, error_type):
                     return ToolResult.error(advice)
             raise
+
+
+def _input_schema(model: type[BaseModel]) -> dict[str, Any]:
+    """The strict JSON schema for a tool input, with every `$ref` expanded in place.
+
+    Claude understands `$ref`, but Gemma through Ollama never saw the fields behind
+    it. Our models are not recursive, so expanding always ends.
+    """
+    schema = transform_schema(model)
+    definitions = schema.pop("$defs", {})
+
+    def expand(node: Any) -> Any:
+        if isinstance(node, list):
+            return [expand(part) for part in node]
+        if not isinstance(node, dict):
+            return node
+        siblings = {key: expand(value) for key, value in node.items() if key != "$ref"}
+        if "$ref" not in node:
+            return siblings
+        target = definitions[node["$ref"].removeprefix("#/$defs/")]
+        return {**expand(target), **siblings}
+
+    expanded: dict[str, Any] = expand(schema)
+    return expanded

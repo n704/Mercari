@@ -1,11 +1,12 @@
 """Shared test helpers."""
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
 import pytest
+from anthropic.types import Message, MessageParam, ToolParam
 
 from mercari_shopper.models import (
     Condition,
@@ -78,3 +79,45 @@ class FakeListingSource:
         if self.error:
             raise self.error
         return next(listing for listing in self.listings if listing.id == listing_id)
+
+
+def make_reply(*blocks: dict[str, Any], stop: str | None = None) -> Message:
+    """A model reply. The stop reason follows from the blocks unless given."""
+    has_tool = any(block["type"] == "tool_use" for block in blocks)
+    return Message.model_validate(
+        {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "fake",
+            "content": list(blocks),
+            "stop_reason": stop or ("tool_use" if has_tool else "end_turn"),
+            "stop_sequence": None,
+            "usage": {"input_tokens": 10, "output_tokens": 5, "cache_read_input_tokens": 100},
+        }
+    )
+
+
+def text(value: str) -> dict[str, Any]:
+    return {"type": "text", "text": value}
+
+
+def call(name: str, call_id: str = "call_1", **tool_input: Any) -> dict[str, Any]:
+    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
+
+
+class ScriptedModel:
+    """A `ChatModel` that replays fixed replies, or raises errors, in order."""
+
+    def __init__(self, *replies: Message | Exception) -> None:
+        self.replies = list(replies)
+        self.seen: list[list[MessageParam]] = []  # the conversation at each call
+
+    def reply(
+        self, system: str, tools: Sequence[ToolParam], messages: Sequence[MessageParam]
+    ) -> Message:
+        self.seen.append(list(messages))
+        outcome = self.replies.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome

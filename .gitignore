@@ -16,3 +16,6 @@ __pycache__/
 
 # Submission
 dist/
+
+# Eval transcripts
+evals/results/

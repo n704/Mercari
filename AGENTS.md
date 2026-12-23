@@ -22,6 +22,9 @@ A Python CLI agent that takes a natural-language shopping request, searches Merc
 | Test (all, offline) | `.venv/bin/pytest` |
 | Test (one) | `.venv/bin/pytest tests/test_parsing.py::test_shops_listing` |
 | Test (live) | `.venv/bin/pytest -m live` |
+| Test (local Gemma, needs Ollama) | `.venv/bin/pytest -m local` |
+| Evals on Gemma (free) | `MERCARI_SHOPPER_PROVIDER=ollama .venv/bin/python -m evals` |
+| Evals on Claude (costs money, ask first) | `.venv/bin/python -m evals` |
 | Lint | `.venv/bin/ruff check .` |
 | Typecheck | `.venv/bin/mypy` |
 | Format | `.venv/bin/ruff format .` |
@@ -35,6 +38,8 @@ Run **format check + lint + typecheck + tests** before calling any change done (
   - `scraper.py`: ties together `urls.py`, `parsing.py` (the only place with Mercari field names), and a page loader
   - `browser.py` opens pages; `loading.py` wraps it with delay and retry
   - `tools/`: what the model can call. The agent loop uses only `Toolbox`; each tool has its own file, and `session.py` remembers what was found and opened.
+  - `agent.py`: the loop; `prompts.py`: the system prompt; `llm.py`: the `ChatModel` protocol and its one SDK client; `config.py`: settings
+- `evals/`: eight requests on made-up listings, graded by code. Rerun after changing a prompt, tool description, or model.
 - `scripts/capture_fixtures.py`: refreshes the fixtures from the live site
 - `tests/`: offline tests; `tests/fixtures/` holds trimmed, anonymised Mercari responses
 - `docs/PLAN.md`: phases and exit criteria; `docs/specs/`: per-feature specs; `docs/decisions/`: ADRs
@@ -47,7 +52,8 @@ See `docs/decisions/0001-mercari-data-access.md`.
 - Never commit seller names or IDs in fixtures.
 
 ## Claude API
-- The model comes from `MERCARI_SHOPPER_MODEL`, default `claude-sonnet-5-6`.
+- The model comes from `MERCARI_SHOPPER_MODEL`, default `claude-sonnet-5-6`. For development, `MERCARI_SHOPPER_PROVIDER=ollama` uses local Gemma through the same SDK. See `docs/decisions/0002-local-development-model.md`.
+- Write prompts for Claude. Don't add workarounds for Gemma.
 - Forced `tool_choice`, `temperature`, `budget_tokens`, and assistant prefill all return 400 on this model.
 - Message history is append-only: return `response.content` unchanged, thinking blocks included.
 - Return all tool results from one turn in a single user message. Report failures with `is_error: true`.

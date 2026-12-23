@@ -1,4 +1,4 @@
-"""Errors raised by the Mercari data layer.
+"""Errors raised by the Mercari data layer and by the agent.
 
 Each class is a situation a caller handles differently, so later phases can
 explain the failure without inspecting message text.
@@ -27,3 +27,23 @@ class FormatChangedError(MercariError):
 
 class BrowserUnavailableError(MercariError):
     """Chromium could not start, usually because it was never installed."""
+
+
+class AgentError(Exception):
+    """Base class for failures of the agent itself. Messages are written for the user."""
+
+
+class ConfigurationError(AgentError):
+    """A setting is missing or wrong."""
+
+
+class ModelUnavailableError(AgentError):
+    """The model can't be reached or refuses all requests, such as a rejected API key."""
+
+
+class ModelReplyError(AgentError):
+    """The model answered, but the reply can't be used, such as one that was cut off."""
+
+
+class TurnLimitError(AgentError):
+    """The model kept calling tools without reaching an outcome."""

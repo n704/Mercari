@@ -46,5 +46,9 @@ class ShoppingSession:
     def remember_opened(self, detail: ListingDetail) -> None:
         self._opened[detail.id] = detail
 
+    @property
+    def has_opened_items(self) -> bool:
+        return bool(self._opened)
+
     def opened(self, item_id: str) -> ListingDetail | None:
         return self._opened.get(item_id)
