@@ -7,7 +7,7 @@ Build a CLI agent: natural-language request in, top 3 Mercari Japan listings wit
 ```
 user request
     |
-  cli.py ------> agent.py  (hand-written tool-calling loop) <----> Claude API
+  cli.py ------> agent.py  (hand-written tool-calling loop) <----> providers/ (Claude or Gemma)
                     |
                  tools/    (schemas, validation, dispatch)
                     |
@@ -44,7 +44,7 @@ Due **2026-12-28**, five days from the start on 2026-12-23.
 |---|---|
 | Dec 24 | Phase 1: Mercari data layer |
 | Dec 25 | Phases 2 and 3: tools and agent loop |
-| Dec 26 | Phase 4: CLI and output; start the README |
+| Dec 26 | Phase 4: model providers and CLI |
 | Dec 27 | Phase 5: quality check; finish the README |
 | Dec 28 | Phase 6: clean install test, ZIP, submit |
 
@@ -86,13 +86,18 @@ Spec: `docs/specs/003-agent-loop-and-evals.md`
 
 **Done when:** tests with a scripted fake client cover a normal run, a tool-error recovery, a rejected recommendation, a clarifying question, and the turn limit; one live run returns 3 valid picks; and Claude Sonnet passes the evals.
 
-### Phase 4: CLI and output
-Files: `cli.py`, `render.py`, `__main__.py`
-- [ ] One-shot and interactive modes, with follow-ups such as "cheaper ones"
-- [ ] Live progress, since a run opens several pages
-- [ ] Per pick: name, price, condition, shipping, seller rating, reasons, drawbacks, and link
-- [ ] Reply in the user's language
-- [ ] Clear messages for a missing API key, a missing browser, and no results
+### Phase 4: Model providers and CLI
+Spec: `docs/specs/004-model-providers-and-cli.md`
+
+Files: `providers/`, `cli.py`, `render.py`, `main.py`
+- [x] Provider interface with separate Claude and Gemma adapters, so that ChatGPT can be added later without changing the loop
+- [x] One-shot and interactive modes, with follow-ups such as "cheaper ones"
+- [x] Live progress, since a run opens several pages
+- [x] Per pick: name, price, condition, shipping, seller rating, reasons, drawbacks, and link
+- [x] Reply in the user's language
+- [x] Clear messages for a missing API key, a missing browser, and no results
+
+**Still open:** the same two requests on Claude, which need an API key.
 
 **Done when:** English and Japanese requests both work end to end from the command line.
 
@@ -104,7 +109,7 @@ Files: `cli.py`, `render.py`, `__main__.py`
 **Done when:** all automatic checks pass and the results are written up for the README.
 
 ### Phase 6: Submission
-- [ ] README: overview, setup, usage with real output, design choices, potential improvements
+- [x] README: overview, setup, usage with real output, design choices, potential improvements
 - [ ] Test setup from scratch on Python 3.10 using only the README
 - [ ] README: short section on the AI-assisted workflow, pointing to `AGENTS.md` and `docs/`
 - [ ] Build the ZIP from tracked files with `git archive`; confirm it includes the AI-development files and has no `.env`, `.venv`, or `.git`

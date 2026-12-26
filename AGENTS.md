@@ -18,7 +18,7 @@ A Python CLI agent that takes a natural-language shopping request, searches Merc
 | Task | Command |
 |---|---|
 | Install | `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements-dev.txt && .venv/bin/playwright install --only-shell chromium` |
-| Run | TBD: the CLI arrives in Phase 4 |
+| Run | `.venv/bin/python main.py "Sony earbuds under 10,000 yen"`; add `--provider ollama` for local Gemma, or leave out the request for a conversation |
 | Test (all, offline) | `.venv/bin/pytest` |
 | Test (one) | `.venv/bin/pytest tests/test_parsing.py::test_shops_listing` |
 | Test (live) | `.venv/bin/pytest -m live` |
@@ -38,7 +38,9 @@ Run **format check + lint + typecheck + tests** before calling any change done (
   - `scraper.py`: ties together `urls.py`, `parsing.py` (the only place with Mercari field names), and a page loader
   - `browser.py` opens pages; `loading.py` wraps it with delay and retry
   - `tools/`: what the model can call. The agent loop uses only `Toolbox`; each tool has its own file, and `session.py` remembers what was found and opened.
-  - `agent.py`: the loop; `prompts.py`: the system prompt; `llm.py`: the `ChatModel` protocol and its one SDK client; `config.py`: settings
+  - `agent.py`: the loop; `prompts.py`: the system prompt; `config.py`: settings
+  - `providers/`: one adapter per model provider behind the `ChatModel` protocol (`base.py`). Only this folder may import a provider's SDK. See `docs/decisions/0003-model-providers.md`.
+  - `cli.py`: arguments, conversation, errors; `render.py`: terminal output, which treats all listing and model text as untrusted
 - `evals/`: eight requests on made-up listings, graded by code. Rerun after changing a prompt, tool description, or model.
 - `scripts/capture_fixtures.py`: refreshes the fixtures from the live site
 - `tests/`: offline tests; `tests/fixtures/` holds trimmed, anonymised Mercari responses
@@ -55,7 +57,7 @@ See `docs/decisions/0001-mercari-data-access.md`.
 - The model comes from `MERCARI_SHOPPER_MODEL`, default `claude-sonnet-5-6`. For development, `MERCARI_SHOPPER_PROVIDER=ollama` uses local Gemma through the same SDK. See `docs/decisions/0002-local-development-model.md`.
 - Write prompts for Claude. Don't add workarounds for Gemma.
 - Forced `tool_choice`, `temperature`, `budget_tokens`, and assistant prefill all return 400 on this model.
-- Message history is append-only: return `response.content` unchanged, thinking blocks included.
+- Message history is append-only: send each reply's `raw` content back unchanged, thinking blocks included.
 - Return all tool results from one turn in a single user message. Report failures with `is_error: true`.
 - Run tools only when `stop_reason == "tool_use"`.
 
