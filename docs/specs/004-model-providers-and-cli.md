@@ -48,12 +48,12 @@ Our own loop with one adapter per provider avoids both problems.
 
 **With real models**
 - [x] AC18. Gemma completes one English and one Japanese request on live Mercari from the command line, and `pytest -m local` passes.
-- [ ] AC19. Claude completes the same two requests. This also covers spec 003 AC14.
+- [x] AC19. Claude completes the same two requests. This also covers spec 003 AC14.
 
 **Added after approval, at the user's request (2026-12-26)**
 - [x] AC20. Given no `ANTHROPIC_API_KEY`, then Claude uses the sign-in saved by `ant auth login`. A key wins if both exist. With neither, or with a sign-in that is broken or expired, one clear message says how to fix it.
 
-Gemma's answers are not judged here. Spec 003 AC15 (Claude evals) stays open separately.
+Gemma's answers are not judged here. Claude's eval results are in spec 003.
 
 ## Design
 
@@ -124,7 +124,7 @@ Rejected: Textual or another full-screen interface (more to learn and test, with
 - [x] 5. Gemma check: `pytest -m local`, then one pass of the evals. Compare with the spec 003 results to catch anything the refactor broke, especially in safety checks.
 - [x] 6. Output. Files: `render.py`. Proven by: `tests/test_render.py` (AC11 to AC14).
 - [x] 7. Command line. Files: `cli.py`, `main.py`. Proven by: `tests/test_cli.py` (AC9, AC10, AC15 to AC17).
-- [ ] 8. Live runs with Gemma (AC18), then with Claude (AC19) once the key is available and the cost is approved.
+- [x] 8. Live runs with Gemma (AC18), then with Claude (AC19) once the key is available and the cost is approved.
 - [x] 9. ADR 0003 for the provider interface and the Agent SDK decision. Update `README.md`, `AGENTS.md`, `.env.example`, and `docs/PLAN.md`. Proven by: following the README in a clean copy, and a full `/verify`.
 
 Tasks 1 to 7 need no API key.
@@ -137,8 +137,7 @@ Tasks 1 to 7 need no API key.
 
 ## Notes / deviations
 - **AC20:** the official SDK reads and renews the `ant` sign-in itself, so the app never runs the `ant` program. Tests hide the computer's real sign-in, so they can't spend money.
-- **Not finished:** the Japanese request of AC19.
-- **First Claude run (2026-12-26):** the English request returned three valid picks in 40 seconds, using the `ant` sign-in. It used 8 input, 9,236 cache read, 10,289 cache write, and 1,568 output tokens, about $0.04.
+- **First Claude run (2026-12-26):** the English request returned three valid picks in 40 seconds. It used 8 input, 9,236 cache read, 10,289 cache write, and 1,568 output tokens, about $0.04. The Japanese request later also returned three valid picks, for about $0.03. A third run, with the `ant` sign-in hidden, showed that an API key works.
 - **AC2:** besides the permanent test, the four requests of a run with the real tools were compared before and after the refactor. They were identical.
 - **Gemma's file is smaller than planned:** it sends the same request as Claude, because Ollama ignores what it doesn't support. Only the address, key, and help messages differ.
 - **Added:** a prompt rule to write plain text, because the terminal showed raw Markdown. Claude's request is otherwise unchanged.

@@ -11,7 +11,7 @@ Describe what you want in plain English or Japanese, and this agent searches [Me
 
 The model decides what to do through tool calling, in a loop written by hand on the official Anthropic SDK. No agent framework is used.
 
-> **Status:** the app works end to end on live Mercari with a local development model. One English request has also been completed on Claude Sonnet 5.6. The evals have not yet been run on Claude.
+> **Status:** the app works end to end on live Mercari in English and Japanese, and Claude Sonnet 5.6 passed all eight evals on December 26, 2026.
 
 ## Setup
 
@@ -67,15 +67,19 @@ python main.py            # a conversation, for follow-ups such as "cheaper ones
 | `--model NAME` | Use a different model |
 | `--verbose` | Also show token usage |
 
-This is the progress and the first of three picks from a real run of the first example on December 26, 2026, using the local development model:
+This is the progress and the first of three picks from a real run of the first example on December 26, 2026, on Claude Sonnet 5.6:
 
 ```text
-  Searching: Sony ノイズキャンセリング イヤホン
+  Searching: ソニー ワイヤレスイヤホン ノイズキャンセリング
     20 results
-  Checked: 【新品未開封品】SONY WF-C510 ワイヤレスイヤホン　ホワイト (¥6,500)
-  Checked: SONY　WF-1000XM3　ワイヤレス　ノイズキャンセリング　イヤホン (¥4,700)
+  Searching: SONY WF-1000XM4
+    20 results
   Checked: 【新品電池】SONY WF-1000XM4 プラチナシルバー (¥8,100)
-  Checked: ⭐️【新品】SONY MDR-NC033 ノイズキャンセリングイヤホン ブラック (¥3,999)
+  Checked: 【美品】SONY WF-1000XM4 ワイヤレスイヤホン 動作確認済 (¥9,000)
+  Checked: SONY WF-1000XM4 ブラック (¥10,000)
+  Checked: SONYの完全ワイヤレスノイズキャンセリングイヤホン「WF-1000XM4」 (¥9,500)
+  Checked: SONY ワイヤレスイヤホン WF-C710N ブラック (¥7,950)
+  Checked: SONY ソニー WF-C710N ワイヤレスイヤホン 本体 ホワイト (¥8,000)
 
 Top picks
 
@@ -85,18 +89,23 @@ Top picks
    Shipping: included, ships in 1~2 days
    Seller: ★ 5.0 (483 reviews)
    Why it fits:
-     + The seller explicitly states that the left and right earbud batteries
-       have been replaced with brand new ones (純正と同じZ55H), making it highly
-       reliable for daily commuting use.
-     + The description confirms excellent functionality checks for the
-       microphone, touch sensors, and no sound distortion.
+     + WF-1000XM4, a high-end Sony noise cancelling model, well under your
+       budget with shipping included.
+     + The seller says both earbud batteries were replaced with new Z55H cells,
+       which matters for daily commuting.
+     + Mic, touch and IR sensors, sound, charging and wireless charging are
+       listed as checked. Seller rating is 5.0 from 483 reviews.
    Keep in mind:
-     - This is the highest price point of the three recommendations.
+     - The battery swap is not described as a Sony repair. I would not count on
+       the original water resistance, so take care in rain.
+     - The description does not list the included accessories (case, ear tips,
+       box). Check the photos.
+     - Platinum silver. The seller asks buyers not to request discounts.
    https://jp.mercari.com/item/m87857104349
 ```
 
 Things to know:
-- Expect a run to take a minute or two, because Mercari pages are opened one at a time.
+- Expect a run to take about a minute, because Mercari pages are opened one at a time.
 - The app's labels follow the language of your request, and the model is told to answer in it.
 - A vague request such as "something nice" should get a question back. Start a conversation to answer it.
 - If fewer than three items fit, the agent says why.
@@ -104,7 +113,7 @@ Things to know:
 
 ### Running on a local model
 
-This is free and needs no API key, but the results are less reliable than we expect from Claude. Install [Ollama](https://ollama.com), then:
+This is free and needs no API key, but the results are less reliable than Claude's. Install [Ollama](https://ollama.com), then:
 
 ```bash
 ollama pull gemma4        # about 10 GB
@@ -146,7 +155,7 @@ request -> cli.py -> agent.py (the loop) <-> providers/ -> Claude, or local Gemm
 
 **Small parts with clear boundaries.** The agent depends on interfaces for the model and for listings, not on an SDK or the browser. That lets the offline tests use scripted stand-ins, and a different shop could be added without changing the loop.
 
-**Evals as well as tests.** Tests show that the code works, and evals show whether the agent chooses well. Eight requests cover cases such as a bargain that turns out to be one earbud, an impossible budget, and a listing with hidden instructions. They can also run on a free local model during development ([why](docs/decisions/0002-local-development-model.md)). In its latest run that model passed 45 of 49 checks, including every safety check, but its results vary from run to run. The evals have not yet been run on Claude.
+**Evals as well as tests.** Tests show that the code works, and evals show whether the agent chooses well. Eight requests cover cases such as a bargain that turns out to be one earbud, an impossible budget, and a listing with hidden instructions. In one run on December 26, 2026, Claude Sonnet 5.6 passed all 54 checks for about $0.12. The evals can also run on a free local model during development ([why](docs/decisions/0002-local-development-model.md)), which passed 45 of 49 in its latest run. Some checks apply only when the agent recommends something, so the totals differ. Results can vary from run to run.
 
 ## Potential Improvements
 

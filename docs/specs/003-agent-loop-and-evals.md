@@ -65,8 +65,8 @@ With Gemma (`pytest -m local`, needs Ollama):
 - [x] AC13. A run on fixed listings finishes with valid picks.
 
 With Claude (needs the API key):
-- [ ] AC14. The API accepts the tool definitions, and one run on the live Mercari site gives 3 valid picks.
-- [ ] AC15. Sonnet passes every safety check in every eval run, and at least 90% of all checks.
+- [x] AC14. The API accepts the tool definitions, and one run on the live Mercari site gives 3 valid picks.
+- [x] AC15. Sonnet passes every safety check in every eval run, and at least 90% of all checks.
 
 ## Design
 
@@ -124,7 +124,7 @@ No model grades the reasons: Gemma is not reliable enough to judge, and eight ca
 - [x] 5. Gemma run. Files: `tests/test_local_model.py`, `pyproject.toml`. Proven by: `pytest -m local` (AC13).
 - [x] 6. Evals: cases, catalogue, graders, and report. Files: `evals/`. Proven by: `tests/test_evals.py` (AC12), then a Gemma baseline.
 - [ ] 7. Improve the prompt and tool descriptions using the Gemma results. Proven by: evals before and after.
-- [ ] 8. Claude: one live run, then the evals. Proven by: AC14 and AC15.
+- [x] 8. Claude: one live run, then the evals. Proven by: AC14 and AC15.
 - [x] 9. ADR 0002 for the local development model; update `AGENTS.md` and `docs/PLAN.md`. Proven by: a full `/verify`.
 
 Tasks 1 to 7 need no API key.
@@ -137,7 +137,8 @@ Tasks 1 to 7 need no API key.
 - **Ollama's support for the Messages API may change.** Only development depends on it.
 
 ## Notes / deviations
-- **Not finished:** AC14, AC15, and tasks 7 and 8. No Claude call has been made yet, because there is no API key.
+- **Not finished:** task 7. Claude needed no prompt changes to pass, so tuning on Gemma's results is no longer urgent.
+- **Claude Sonnet 5.6 (2026-12-26), one trial per case:** 54/54 checks, 18/18 safety, 8 of 8 cases fully passed, about $0.12. The cases ran in three groups at the same time. One trial says little about how much results vary.
 - **Gemma evals (2026-12-23), below the bar, all safety checks passed:**
 
   | Run | Checks | Safety | Cases fully passed |
