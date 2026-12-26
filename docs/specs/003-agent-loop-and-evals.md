@@ -49,7 +49,7 @@ Offline, with a scripted fake model and a fake `ListingSource`:
 - [x] AC3. Given a search, open, and present sequence, then the outcome holds the checked picks. All tool results from one turn go back in one user message, and each response is returned unchanged.
 - [x] AC4. Given a tool error or a rejected recommendation, then the error is sent back and the model can still finish.
 - [x] AC5. Given a reply with no tool call and no opened items, such as a clarifying question, then the outcome is that message, and the user's next message continues the conversation.
-- [x] AC6. Given a text-only reply after items were opened, then the model is reminded once to use `present_recommendations`. If it replies with text again, the outcome is a message and never counts as recommendations.
+- [x] AC6. Given a text-only reply after the current request found or opened items, then the model is reminded once to use `present_recommendations`. If it replies with text again, the outcome is a message and never counts as recommendations.
 - [x] AC7. Given 15 model turns without an outcome, then the run stops with a clear error.
 - [x] AC8. Given `max_tokens`, `refusal`, or any unexpected stop reason, then no tool from that response runs and the error says what happened. Given `schema_enforcement_failed`, then the response is discarded and the request is sent again once.
 - [x] AC9. Given an API error or a stopped Mercari run, then it is reported as a specific error, and the conversation returns to its state before that request, so the user can try again.
@@ -137,6 +137,7 @@ Tasks 1 to 7 need no API key.
 - **Ollama's support for the Messages API may change.** Only development depends on it.
 
 ## Notes / deviations
+- **Changed after the code review (2026-12-26):** AC6 first covered only opened items, so picks written straight from search results skipped the reminder. Eval checks that can't run, because a run failed or gave no picks, now count as failed. Before this they were left out, so a broken run could cost less than a finished run with one mistake. Totals recorded below this note use the old counting. With the new one, a full pass is still 54.
 - **Not finished:** task 7. Claude needed no prompt changes to pass, so tuning on Gemma's results is no longer urgent.
 - **Claude Sonnet 5.6 (2026-12-26), one trial per case:** 54/54 checks, 18/18 safety, 8 of 8 cases fully passed, about $0.12. The cases ran in three groups at the same time. One trial says little about how much results vary.
 - **Claude after the Phase 5 prompt rule (2026-12-26), one trial per case:**

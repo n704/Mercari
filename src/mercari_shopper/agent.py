@@ -2,8 +2,8 @@
 
     ask -> model -> tool calls -> results -> model -> ... -> outcome
 
-The model decides what to do next. This loop decides when to stop, and never
-passes on recommendations that the tools have not checked.
+The model decides what to do next. This loop decides when to stop. Only picks that
+the tools have checked count as recommendations; any other text is just a message.
 """
 
 from collections.abc import Callable
@@ -118,8 +118,8 @@ class ShoppingAgent:
                     return AgentReply(recommendations=recommendations, usage=usage)
                 continue
 
-            # Text after opening items is probably picks that skipped the checks.
-            needs_reminder = self._toolbox.has_opened_items or not reply.text
+            # Text after finding items may be picks that skipped the checks.
+            needs_reminder = self._toolbox.has_candidates or not reply.text
             if needs_reminder and not reminded:
                 reminded = True
                 self._messages.append(UserText(FINISH_REMINDER))

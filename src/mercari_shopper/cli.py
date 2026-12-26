@@ -1,6 +1,7 @@
 """The command line: one request, or a conversation."""
 
 import argparse
+import io
 import sys
 from collections.abc import Sequence
 
@@ -90,6 +91,7 @@ def explain(error: AgentError | MercariError) -> str:
 
 def main(arguments: Sequence[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
+    _use_utf8()
     terminal = Terminal()
     try:
         # Settings first, so that a missing key is reported before anything starts.
@@ -108,6 +110,13 @@ def main(arguments: Sequence[str] | None = None) -> int:
         terminal.show_error(explain(error))
         return EXIT_FAILED
     return EXIT_OK
+
+
+def _use_utf8() -> None:
+    """Windows saves output in an older encoding that can't hold Japanese names."""
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def _parser() -> argparse.ArgumentParser:

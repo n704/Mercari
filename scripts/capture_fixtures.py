@@ -116,14 +116,15 @@ def search(loader: PageLoader, keyword: str, status: str) -> list[dict[str, Any]
     return items
 
 
+# The pages also request related listings, so the address must contain the ID too.
 def open_individual(loader: PageLoader, item: dict[str, Any]) -> dict[str, Any]:
     url = listing_url(item["id"], ListingKind.INDIVIDUAL)
-    return clean_individual(loader.load_json(url, lambda u: "/items/get?" in u))
+    return clean_individual(loader.load_json(url, lambda u: "/items/get?" in u and item["id"] in u))
 
 
 def open_shops(loader: PageLoader, item: dict[str, Any]) -> dict[str, Any]:
     url = listing_url(item["id"], ListingKind.SHOPS)
-    return clean_shops(loader.load_json(url, lambda u: "/shops/products/" in u))
+    return clean_shops(loader.load_json(url, lambda u: "/shops/products/" in u and item["id"] in u))
 
 
 def save(name: str, data: dict[str, Any]) -> None:

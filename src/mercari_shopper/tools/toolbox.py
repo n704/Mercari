@@ -38,9 +38,9 @@ class Toolbox:
         self._session.start_request()
 
     @property
-    def has_opened_items(self) -> bool:
-        """Whether any listing was opened for the current request."""
-        return self._session.has_opened_items
+    def has_candidates(self) -> bool:
+        """Whether the current request has found or opened any listing."""
+        return self._session.has_candidates
 
     def definitions(self) -> list[ToolDefinition]:
         """The order never changes, because a different prefix would miss the prompt cache."""

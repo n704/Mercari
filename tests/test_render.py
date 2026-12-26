@@ -65,6 +65,11 @@ def test_pick_shows_every_detail() -> None:
         assert part in text
 
 
+@pytest.mark.parametrize("dash", ["~", "\u301c", "\uff5e"])
+def test_shipping_time_with_any_kind_of_dash(dash: str) -> None:
+    assert f"ships in 4{dash}7 days" in shown(picks(ships_within=f"4{dash}7日で発送"))
+
+
 def test_missing_values_are_unknown() -> None:
     text = shown(picks(condition=None, shipping_included=None, seller_rating=None))
     assert text.count("unknown") == 3

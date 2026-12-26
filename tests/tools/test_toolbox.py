@@ -13,6 +13,7 @@ from mercari_shopper.errors import (
     ListingNotFoundError,
     MercariError,
     MercariTimeoutError,
+    PageLoadError,
 )
 from mercari_shopper.tools import Toolbox
 
@@ -94,6 +95,7 @@ def run_with_failure(call: tuple[str, dict[str, str]], error: MercariError) -> A
     [
         (SEARCH, MercariTimeoutError()),
         (DETAILS, MercariTimeoutError()),
+        (DETAILS, PageLoadError()),
         (DETAILS, ListingNotFoundError()),
         (DETAILS, FormatChangedError()),
     ],
@@ -114,6 +116,7 @@ def test_recoverable_failures_give_a_next_step(
         (SEARCH, BrowserUnavailableError()),
         (DETAILS, BrowserUnavailableError()),
         (SEARCH, FormatChangedError()),
+        (SEARCH, PageLoadError()),
     ],
 )
 def test_other_failures_stop_the_run(call: tuple[str, dict[str, str]], error: MercariError) -> None:

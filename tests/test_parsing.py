@@ -88,6 +88,14 @@ def test_shops_listing(load_fixture: Load) -> None:
     assert listing.seller_rating.stars == 5
 
 
+def test_no_reviews_means_no_stars(load_fixture: Load) -> None:
+    data = load_fixture("individual_auction")
+    data["data"]["seller"].update(star_rating_score=0, num_ratings=0)
+    rating = parse_individual_listing(data).seller_rating
+    assert rating is not None
+    assert (rating.stars, rating.review_count) == (None, 0)
+
+
 def test_buyer_pays_shipping(load_fixture: Load) -> None:
     data = load_fixture("individual_on_sale")
     data["data"]["shipping_payer"]["code"] = "buyer"

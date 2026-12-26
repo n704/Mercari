@@ -93,6 +93,22 @@ def test_text_after_opening_items_is_sent_back_once() -> None:
     assert model.seen[-1][-1] == UserText(FINISH_REMINDER)
 
 
+def test_text_straight_after_a_search_is_sent_back_too() -> None:
+    agent, model, _ = make_agent(
+        SEARCH, make_reply("Buy m1, 100 yen!"), OPEN, present("m1", "m2", "m3")
+    )
+    assert agent.ask("find x").recommendations is not None
+    assert model.seen[2][-1] == UserText(FINISH_REMINDER)
+
+
+def test_no_reminder_when_this_request_found_nothing() -> None:
+    agent, model, source = make_agent(SEARCH, make_reply("Nothing found."), make_reply("Yes."))
+    source.listings = []
+    assert agent.ask("find x").message == "Nothing found."
+    assert agent.ask("are you sure?").message == "Yes."
+    assert len(model.seen) == 3
+
+
 def test_repeated_text_is_a_message_never_recommendations() -> None:
     agent, _, _ = make_agent(SEARCH, OPEN, make_reply("a"), make_reply("Nothing fits."))
     reply = agent.ask("find x")

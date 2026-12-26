@@ -10,6 +10,7 @@ from mercari_shopper.errors import (
     ListingNotFoundError,
     MercariError,
     MercariTimeoutError,
+    PageLoadError,
 )
 from mercari_shopper.interfaces import ListingSource
 from mercari_shopper.tools.base import ToolInput, ToolResult
@@ -34,6 +35,7 @@ class DetailsTool:
     recoverable: Mapping[type[MercariError], str] = {
         MercariTimeoutError: "The listing took too long to load. Open a different one.",
         ListingNotFoundError: "The listing no longer exists. Open a different one.",
+        PageLoadError: "The listing failed to load. Open a different one.",
         # One odd page is worth skipping. If the whole site changed, search fails too.
         FormatChangedError: "The listing could not be read. Open a different one.",
     }

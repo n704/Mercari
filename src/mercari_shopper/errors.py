@@ -17,6 +17,10 @@ class ListingNotFoundError(MercariError):
     """The listing does not exist or was removed."""
 
 
+class PageLoadError(MercariError):
+    """One page failed to load: a server error, a dropped connection, or a browser crash."""
+
+
 class BlockedError(MercariError):
     """Mercari refused the request. Callers must stop, not work around it."""
 

@@ -212,7 +212,8 @@ def _shipping(listing: ListingDetail, labels: Labels) -> str:
     else:
         cost = labels.shipping_included if listing.shipping_included else labels.shipping_extra
     # Mercari gives this in Japanese only, such as "1~2日で発送".
-    days = re.match(r"([\d~]+)日", listing.ships_within or "")
+    # Shops listings use a wave dash instead of the tilde.
+    days = re.match(r"([\d~\u301c\uff5e]+)日", listing.ships_within or "")
     return f"{cost}, {labels.ships_within.format(days[1])}" if days else cost
 
 

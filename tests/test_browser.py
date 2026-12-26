@@ -15,6 +15,7 @@ from mercari_shopper.errors import (
     ListingNotFoundError,
     MercariError,
     MercariTimeoutError,
+    PageLoadError,
 )
 
 
@@ -71,7 +72,7 @@ def test_returns_the_json_the_page_requested(loader: PlaywrightPageLoader, site:
         ("404", ListingNotFoundError),
         ("403", BlockedError),
         ("429", BlockedError),  # the page loads, but its data request is refused
-        ("500", MercariError),
+        ("500", PageLoadError),
         ("html", FormatChangedError),
     ],
 )
@@ -84,8 +85,17 @@ def test_failures_become_specific_errors(
 
 
 def test_unreachable_site(loader: PlaywrightPageLoader) -> None:
-    with pytest.raises(MercariError, match="Could not load"):
+    with pytest.raises(PageLoadError, match="Could not load"):
         loader.load_json("http://127.0.0.1:1/", is_data)
+
+
+def test_recovers_after_the_browser_dies(loader: PlaywrightPageLoader, site: str) -> None:
+    assert loader.load_json(f"{site}/page/ok", is_data) == {"answer": 42}
+    assert loader._browser is not None
+    loader._browser.close()
+    with pytest.raises(PageLoadError):
+        loader.load_json(f"{site}/page/ok", is_data)
+    assert loader.load_json(f"{site}/page/ok", is_data) == {"answer": 42}
 
 
 def test_timeout_when_data_never_arrives(site: str, loader: PlaywrightPageLoader) -> None:

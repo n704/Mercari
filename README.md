@@ -151,9 +151,20 @@ request -> cli.py -> agent.py (the loop) <-> providers/ -> Claude, or local Gemm
 
 **Small parts with clear boundaries.** The agent depends on interfaces for the model and for listings, not on an SDK or the browser. That lets the offline tests use scripted stand-ins, and a different shop could be added without changing the loop.
 
-**Evals as well as tests.** Tests show that the code works, and evals show whether the agent chooses well. Eight requests cover cases such as a bargain that turns out to be one earbud, an impossible budget, and a listing with hidden instructions. In the latest run on December 26, 2026, Claude Sonnet 5.6 passed all 54 checks for about $0.11. The run before it passed 53: the agent read "under 10,000 yen" as at most ¥9,999, and the check accepted only ¥10,000. Both are fair readings, so the check now accepts either. The evals can also run on a free local model during development ([why](docs/decisions/0002-local-development-model.md)), which passed 45 of 49 in its latest run. Some checks apply only when the agent recommends something, so the totals differ. Results can vary from run to run.
+**Evals as well as tests.** Tests show that the code works, and evals show whether the agent chooses well. Eight requests cover cases such as a bargain that turns out to be one earbud, an impossible budget, and a listing with hidden instructions. In the latest run on December 26, 2026, Claude Sonnet 5.6 passed all 54 checks for about $0.11. The run before it passed 53: the agent read "under 10,000 yen" as at most ¥9,999, and the check accepted only ¥10,000. Both are fair readings, so the check now accepts either. The evals can also run on a free local model during development ([why](docs/decisions/0002-local-development-model.md)), which passed 45 of 49 in a run on the same day. Both scores are from before the final code review fixes. The Gemma total is lower because checks that could not run were left out then; they now count as failed. Results can vary from run to run.
 
 **Tried on real listings.** Made-up listings are tidier than real ones, so Claude also handled eight requests on live Mercari, in English and Japanese, plus one follow-up. Every pick was on sale and within budget. It asked a question when the request was vague, and recommended nothing when only boxes and parts fit the budget. Reading the picks by hand found two poor ones: a rain suit with peeling seam tape and a Switch with a broken button. The agent had mentioned both faults but recommended the items anyway. The prompt now says to leave out items with a fault that affects their use, and repeat runs rejected both. Two weaknesses remain: the agent can rank an uncertain match above a confirmed one, and it doesn't always read "under" a price the same way.
+
+## AI-Assisted Workflow
+
+This project was built with Claude Code, and the files that guided it are included.
+
+1. **Plan:** the work was split into phases, each with a condition for being done ([plan](docs/PLAN.md)).
+2. **Specify:** the four coding phases each began with a short spec with testable criteria, approved by a person before any code was written ([specs](docs/specs/)). Larger decisions are recorded with their reasons ([decisions](docs/decisions/)).
+3. **Build and check:** after each step, the AI ran formatting, lint, type checks, and tests.
+4. **Judge by results:** evals and live requests led to changes in the prompt, as described above. A final AI code review of the whole project found nine problems, all fixed and most covered by new tests.
+
+[AGENTS.md](AGENTS.md) holds the standing rules for the AI, such as no agent frameworks, no working around a Mercari block, and never weakening a test to make it pass. The `.claude/` folder holds the reusable steps, reviewer and test-writer roles, and permissions, which stop the AI from reading `.env`.
 
 ## Potential Improvements
 

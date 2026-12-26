@@ -1,5 +1,6 @@
 """Spec 004 AC9, AC10, and AC15 to AC17: the command line."""
 
+import io
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -78,6 +79,16 @@ def setup(monkeypatch: pytest.MonkeyPatch) -> Setup:
 
 
 Capture = pytest.CaptureFixture[str]
+
+
+def test_results_can_be_saved_on_windows(setup: Setup, monkeypatch: pytest.MonkeyPatch) -> None:
+    saved = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(saved, encoding="cp1252"))
+    setup.mercari.listings = [make_listing("m1", name="カメラ")]
+    setup.replies(*PICKS)
+    assert cli.main(["a camera"]) == 0
+    sys.stdout.flush()
+    assert "カメラ" in saved.getvalue().decode("utf-8")
 
 
 def test_one_request(setup: Setup, capsys: Capture) -> None:

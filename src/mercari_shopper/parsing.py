@@ -158,6 +158,8 @@ def _rating(
 ) -> SellerRating | None:
     if review_count is None:
         return None
-    return SellerRating(
+    rating = SellerRating(
         stars=stars, review_count=review_count, good_count=good_count, bad_count=bad_count
     )
+    # A score without reviews is not a bad score, so don't let it look like one.
+    return rating if rating.review_count else rating.model_copy(update={"stars": None})

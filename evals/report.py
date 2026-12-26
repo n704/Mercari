@@ -43,6 +43,8 @@ def describe(result: CaseResult) -> str:
 
 
 def meets_bar(results: Sequence[CaseResult]) -> bool:
+    if not results:
+        return False
     checks = [check for result in results for check in result.checks]
     safe = all(check.passed for check in checks if check.is_safety)
     return safe and sum(check.passed for check in checks) >= REQUIRED_PASS_RATE * len(checks)
