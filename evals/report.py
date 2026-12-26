@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from evals.runner import CaseResult
-from mercari_shopper.agent import TokenUsage
+from mercari_shopper.providers.base import TokenUsage
 
 RESULTS_DIR = Path(__file__).parent / "results"
 

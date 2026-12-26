@@ -32,30 +32,29 @@ def object_schemas(schema: Any) -> list[dict[str, Any]]:
 
 def test_definitions() -> None:
     definitions = Toolbox.for_source(FakeListingSource()).definitions()
-    assert [d["name"] for d in definitions] == [
+    assert [d.name for d in definitions] == [
         "search_mercari",
         "get_item_details",
         "present_recommendations",
     ]
     for definition in definitions:
-        assert definition["description"]
-        assert definition["strict"] is True
-        schemas = object_schemas(definition["input_schema"])
+        assert definition.description
+        schemas = object_schemas(definition.input_schema)
         assert schemas
         assert all(schema["additionalProperties"] is False for schema in schemas)
 
 
 def test_definitions_have_no_references() -> None:
-    text = json.dumps(Toolbox.for_source(FakeListingSource()).definitions())
+    definitions = Toolbox.for_source(FakeListingSource()).definitions()
+    text = json.dumps([d.input_schema for d in definitions])
     assert "$ref" not in text
     assert "$defs" not in text
     assert '"drawbacks"' in text  # the nested part is still there
 
 
 def test_definitions_are_identical_every_time() -> None:
-    first, second = (
-        json.dumps(Toolbox.for_source(FakeListingSource()).definitions()) for _ in range(2)
-    )
+    # Compared as text, because dicts are equal even if their order differs.
+    first, second = (str(Toolbox.for_source(FakeListingSource()).definitions()) for _ in range(2))
     assert first == second
 
 

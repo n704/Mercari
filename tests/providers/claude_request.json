@@ -1,0 +1,162 @@
+{
+  "max_tokens": 8000,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "signature": "signed",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "text": "Looking.",
+          "type": "text"
+        },
+        {
+          "id": "a",
+          "input": {
+            "parts": [
+              {
+                "size": 1,
+                "tags": [
+                  "a"
+                ]
+              }
+            ]
+          },
+          "name": "echo",
+          "type": "tool_use"
+        },
+        {
+          "id": "b",
+          "input": {},
+          "name": "echo",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "a",
+          "content": "1 part",
+          "is_error": false
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "b",
+          "content": "Invalid input. Fix this and call the tool again: parts: Field required",
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "signature": "signed",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "text": "Which?",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "the red one"
+    }
+  ],
+  "model": "claude-sonnet-5-6",
+  "cache_control": {
+    "type": "ephemeral"
+  },
+  "output_config": {
+    "effort": "medium"
+  },
+  "system": [
+    {
+      "type": "text",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Repeat the input.",
+      "input_schema": {
+        "type": "object",
+        "title": "EchoInput",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "description": "The parts.\n\n{maxItems: 2}",
+            "title": "Parts",
+            "items": {
+              "type": "object",
+              "title": "Part",
+              "properties": {
+                "size": {
+                  "type": "integer",
+                  "description": "Size in cm.\n\n{minimum: 1}",
+                  "title": "Size"
+                },
+                "tags": {
+                  "type": "array",
+                  "title": "Tags",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "description": "{maxItems: 3}"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "size",
+                "tags"
+              ]
+            },
+            "minItems": 1
+          },
+          "colour": {
+            "enum": [
+              "red",
+              "blue"
+            ],
+            "title": "Colour",
+            "description": "Its colour."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note",
+            "description": "{default: None}"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "parts"
+        ]
+      },
+      "strict": true
+    }
+  ]
+}

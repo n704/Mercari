@@ -4,14 +4,15 @@ from typing import Any
 
 import pytest
 
-from conftest import ScriptedModel, call, make_reply, text
+from conftest import ScriptedModel, call, make_reply
 from evals.cases import CASES, Case, Expect
 from evals.catalog import Catalog
 from evals.graders import grade
 from evals.report import cost_usd, meets_bar
 from evals.runner import run_case
-from mercari_shopper.agent import AgentReply, TokenUsage
+from mercari_shopper.agent import AgentReply
 from mercari_shopper.models import Condition, ListingDetail, SearchQuery
+from mercari_shopper.providers.base import StopReason, TokenUsage
 from mercari_shopper.tools.base import Recommendation, RecommendationSet
 
 BY_NAME = {case.name: case for case in CASES}
@@ -101,7 +102,7 @@ def test_catalog_needs_every_word_and_applies_filters() -> None:
 
 def test_run_case_records_the_run_even_when_it_fails() -> None:
     model = ScriptedModel(
-        make_reply(call("search_mercari", keyword="sony")), make_reply(text("x"), stop="max_tokens")
+        make_reply(call("search_mercari", keyword="sony")), make_reply("x", stop=StopReason.CUT_OFF)
     )
     result = run_case(EARBUDS, model)
     assert [check.passed for check in result.checks] == [False]

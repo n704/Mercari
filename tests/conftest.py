@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from anthropic.types import Message, MessageParam, ToolParam
 
 from mercari_shopper.models import (
     Condition,
@@ -14,6 +13,14 @@ from mercari_shopper.models import (
     ListingKind,
     ListingSummary,
     SearchQuery,
+)
+from mercari_shopper.providers.base import (
+    Message,
+    ModelReply,
+    StopReason,
+    TokenUsage,
+    ToolCall,
+    ToolDefinition,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -81,43 +88,33 @@ class FakeListingSource:
         return next(listing for listing in self.listings if listing.id == listing_id)
 
 
-def make_reply(*blocks: dict[str, Any], stop: str | None = None) -> Message:
-    """A model reply. The stop reason follows from the blocks unless given."""
-    has_tool = any(block["type"] == "tool_use" for block in blocks)
-    return Message.model_validate(
-        {
-            "id": "msg_1",
-            "type": "message",
-            "role": "assistant",
-            "model": "fake",
-            "content": list(blocks),
-            "stop_reason": stop or ("tool_use" if has_tool else "end_turn"),
-            "stop_sequence": None,
-            "usage": {"input_tokens": 10, "output_tokens": 5, "cache_read_input_tokens": 100},
-        }
+def make_reply(*parts: str | ToolCall, stop: StopReason | None = None) -> ModelReply:
+    """A model reply. The stop reason follows from the parts unless given."""
+    calls = tuple(part for part in parts if isinstance(part, ToolCall))
+    return ModelReply(
+        text="".join(part for part in parts if isinstance(part, str)),
+        tool_calls=calls,
+        stop=stop or (StopReason.TOOL_CALLS if calls else StopReason.FINISHED),
+        usage=TokenUsage(input=10, output=5, cache_read=100),
     )
 
 
-def text(value: str) -> dict[str, Any]:
-    return {"type": "text", "text": value}
-
-
-def call(name: str, call_id: str = "call_1", **tool_input: Any) -> dict[str, Any]:
-    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
+def call(name: str, call_id: str = "call_1", **arguments: Any) -> ToolCall:
+    return ToolCall(call_id, name, arguments)
 
 
 class ScriptedModel:
     """A `ChatModel` that replays fixed replies, or raises errors, in order."""
 
-    def __init__(self, *replies: Message | Exception) -> None:
+    def __init__(self, *replies: ModelReply | BaseException) -> None:
         self.replies = list(replies)
-        self.seen: list[list[MessageParam]] = []  # the conversation at each call
+        self.seen: list[list[Message]] = []  # the conversation at each call
 
     def reply(
-        self, system: str, tools: Sequence[ToolParam], messages: Sequence[MessageParam]
-    ) -> Message:
+        self, system: str, tools: Sequence[ToolDefinition], messages: Sequence[Message]
+    ) -> ModelReply:
         self.seen.append(list(messages))
         outcome = self.replies.pop(0)
-        if isinstance(outcome, Exception):
+        if isinstance(outcome, BaseException):
             raise outcome
         return outcome

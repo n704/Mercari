@@ -11,11 +11,10 @@ from mercari_shopper.agent import (
     AgentEvent,
     ModelReplied,
     ShoppingAgent,
-    TokenUsage,
     ToolFinished,
 )
 from mercari_shopper.errors import ModelReplyError, TurnLimitError
-from mercari_shopper.llm import ChatModel
+from mercari_shopper.providers.base import ChatModel, TokenUsage
 from mercari_shopper.tools import Toolbox
 
 
@@ -40,8 +39,14 @@ def run_case(case: Case, model: ChatModel) -> CaseResult:
         nonlocal usage, turns
         if isinstance(event, ModelReplied):
             turns = event.turn
-            usage = usage.plus(event.response.usage)
-            transcript.append({"model": event.response.model_dump(mode="json")})
+            usage += event.reply.usage
+            transcript.append(
+                {
+                    "model": event.reply.text,
+                    "calls": [[call.name, call.arguments] for call in event.reply.tool_calls],
+                    "stop": event.reply.stop.value,
+                }
+            )
         elif isinstance(event, ToolFinished):
             result = event.result
             transcript.append(

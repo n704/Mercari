@@ -3,14 +3,12 @@
 from typing import Any
 
 import pytest
-from anthropic.types import Message
 
-from conftest import FakeListingSource, ScriptedModel, call, make_listing, make_reply, text
+from conftest import FakeListingSource, ScriptedModel, call, make_listing, make_reply
 from mercari_shopper.agent import (
     AgentEvent,
     ModelReplied,
     ShoppingAgent,
-    TokenUsage,
     ToolFinished,
     ToolStarted,
 )
@@ -21,19 +19,26 @@ from mercari_shopper.errors import (
     TurnLimitError,
 )
 from mercari_shopper.prompts import FINISH_REMINDER
+from mercari_shopper.providers.base import (
+    ModelReply,
+    StopReason,
+    TokenUsage,
+    ToolResults,
+    UserText,
+)
 from mercari_shopper.tools import Toolbox
 
 SEARCH = make_reply(call("search_mercari", keyword="x"))
 OPEN = make_reply(*(call("get_item_details", f"open_{n}", item_id=f"m{n}") for n in (1, 2, 3)))
 
 
-def present(*item_ids: str) -> Message:
+def present(*item_ids: str) -> ModelReply:
     picks = [{"item_id": i, "reasons": ["fits"], "drawbacks": []} for i in item_ids]
     return make_reply(call("present_recommendations", budget_max_yen=None, picks=picks))
 
 
 def make_agent(
-    *replies: Message | Exception, **options: Any
+    *replies: ModelReply | Exception, **options: Any
 ) -> tuple[ShoppingAgent, ScriptedModel, FakeListingSource]:
     model = ScriptedModel(*replies)
     source = FakeListingSource(*(make_listing(f"m{n}") for n in (1, 2, 3)))
@@ -48,11 +53,14 @@ def test_normal_run_ends_with_checked_picks() -> None:
     assert [p.listing.id for p in reply.recommendations.picks] == ["m2", "m1", "m3"]
     assert reply.message is None
 
-    history: list[Any] = model.seen[-1]
-    assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant", "user"]
-    assert history[3]["content"] is OPEN.content  # returned unchanged
-    results = history[4]["content"]  # three calls, answered in one message
-    assert [r["tool_use_id"] for r in results] == ["open_1", "open_2", "open_3"]
+    history = model.seen[-1]
+    assert history[0] == UserText("find x")
+    assert history[1] is SEARCH  # returned unchanged
+    assert history[3] is OPEN
+    results = history[4]  # three calls, answered in one message
+    assert isinstance(results, ToolResults)
+    assert [output.call_id for output in results.outputs] == ["open_1", "open_2", "open_3"]
+    assert len(history) == 5
 
 
 def test_recovers_from_tool_error_and_rejected_picks() -> None:
@@ -64,36 +72,29 @@ def test_recovers_from_tool_error_and_rejected_picks() -> None:
         present("m1", "m2", "m3"),
     )
     assert agent.ask("find x").recommendations is not None
-    last: list[Any] = model.seen[-1]
-    results = [m["content"][0] for m in last if m["role"] == "user" and m is not last[0]]
-    assert [r["is_error"] for r in results] == [True, False, True, False]
+    results = [m.outputs[0] for m in model.seen[-1] if isinstance(m, ToolResults)]
+    assert [output.is_error for output in results] == [True, False, True, False]
 
 
 def test_question_then_follow_up() -> None:
-    agent, model, _ = make_agent(
-        make_reply(text("What kind?")), SEARCH, OPEN, present("m1", "m2", "m3")
-    )
+    agent, model, _ = make_agent(make_reply("What kind?"), SEARCH, OPEN, present("m1", "m2", "m3"))
     first = agent.ask("something nice")
     assert first.message == "What kind?"
     assert first.recommendations is None
 
     assert agent.ask("a camera").recommendations is not None
-    assert [m["content"] for m in model.seen[1] if m["role"] == "user"] == [
-        "something nice",
-        "a camera",
-    ]
+    asked = [m for m in model.seen[1] if isinstance(m, UserText)]
+    assert asked == [UserText("something nice"), UserText("a camera")]
 
 
 def test_text_after_opening_items_is_sent_back_once() -> None:
-    agent, model, _ = make_agent(
-        SEARCH, OPEN, make_reply(text("Buy m1!")), present("m1", "m2", "m3")
-    )
+    agent, model, _ = make_agent(SEARCH, OPEN, make_reply("Buy m1!"), present("m1", "m2", "m3"))
     assert agent.ask("find x").recommendations is not None
-    assert model.seen[-1][-1]["content"] == FINISH_REMINDER
+    assert model.seen[-1][-1] == UserText(FINISH_REMINDER)
 
 
 def test_repeated_text_is_a_message_never_recommendations() -> None:
-    agent, _, _ = make_agent(SEARCH, OPEN, make_reply(text("a")), make_reply(text("Nothing fits.")))
+    agent, _, _ = make_agent(SEARCH, OPEN, make_reply("a"), make_reply("Nothing fits."))
     reply = agent.ask("find x")
     assert reply.recommendations is None
     assert reply.message == "Nothing fits."
@@ -114,20 +115,25 @@ def test_turn_limit() -> None:
 
 @pytest.mark.parametrize(
     ("stop", "hint"),
-    [("max_tokens", "cut off"), ("refusal", "declined"), ("pause_turn", "unexpectedly")],
+    [
+        (StopReason.CUT_OFF, "cut off"),
+        (StopReason.REFUSED, "declined"),
+        (StopReason.CONTEXT_FULL, "too long"),
+        (StopReason.OTHER, "unexpectedly"),
+    ],
 )
-def test_other_stop_reasons_run_no_tools(stop: str, hint: str) -> None:
+def test_other_stop_reasons_run_no_tools(stop: StopReason, hint: str) -> None:
     agent, _, source = make_agent(make_reply(call("search_mercari", keyword="x"), stop=stop))
     with pytest.raises(ModelReplyError, match=hint):
         agent.ask("find x")
     assert source.queries == []
 
 
-BROKEN = make_reply(call("search_mercari", keyword="x"), stop="schema_enforcement_failed")
+BROKEN = make_reply(call("search_mercari", keyword="x"), stop=StopReason.INVALID_TOOL_CALL)
 
 
 def test_broken_schema_is_discarded_and_resent_once() -> None:
-    agent, model, source = make_agent(BROKEN, make_reply(text("What kind?")))
+    agent, model, source = make_agent(BROKEN, make_reply("What kind?"))
     assert agent.ask("find x").message == "What kind?"
     assert model.seen[0] == model.seen[1]
     assert source.queries == []
@@ -139,16 +145,17 @@ def test_broken_schema_is_discarded_and_resent_once() -> None:
 
 def test_failed_request_leaves_no_trace() -> None:
     agent, model, _ = make_agent(
-        make_reply(text("What kind?")),
+        make_reply("What kind?"),
         SEARCH,
         ModelUnavailableError("down"),
-        make_reply(text("Hello again")),
+        make_reply("Hello again"),
     )
     agent.ask("hi")
     with pytest.raises(ModelUnavailableError):
         agent.ask("find x")
     agent.ask("find y")
-    assert [m["content"] for m in model.seen[-1] if m["role"] == "user"] == ["hi", "find y"]
+    asked = [m for m in model.seen[-1] if isinstance(m, UserText)]
+    assert asked == [UserText("hi"), UserText("find y")]
 
 
 def test_being_blocked_stops_the_run() -> None:

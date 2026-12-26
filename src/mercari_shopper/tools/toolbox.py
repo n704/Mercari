@@ -3,12 +3,11 @@
 from collections.abc import Sequence
 from typing import Any
 
-from anthropic import transform_schema
-from anthropic.types import ToolParam
 from pydantic import BaseModel, ValidationError
 
 from mercari_shopper.errors import MercariError
 from mercari_shopper.interfaces import ListingSource
+from mercari_shopper.providers.base import ToolDefinition
 from mercari_shopper.tools.base import Tool, ToolResult, describe_invalid_input
 from mercari_shopper.tools.details import DetailsTool
 from mercari_shopper.tools.recommend import RecommendTool
@@ -17,7 +16,7 @@ from mercari_shopper.tools.session import ShoppingSession
 
 
 class Toolbox:
-    """Describes the tools to Claude, and runs the ones it calls."""
+    """Describes the tools to the model, and runs the ones it calls."""
 
     def __init__(self, tools: Sequence[Tool[Any]], session: ShoppingSession) -> None:
         self._tools = {tool.name: tool for tool in tools}
@@ -43,18 +42,10 @@ class Toolbox:
         """Whether any listing was opened for the current request."""
         return self._session.has_opened_items
 
-    def definitions(self) -> list[ToolParam]:
-        """The tools in the format of the Messages API.
-
-        The order never changes, because a different prefix would miss the prompt cache.
-        """
+    def definitions(self) -> list[ToolDefinition]:
+        """The order never changes, because a different prefix would miss the prompt cache."""
         return [
-            {
-                "name": tool.name,
-                "description": tool.description,
-                "input_schema": _input_schema(tool.input_model),
-                "strict": True,
-            }
+            ToolDefinition(tool.name, tool.description, _input_schema(tool.input_model))
             for tool in self._tools.values()
         ]
 
@@ -68,7 +59,7 @@ class Toolbox:
         if tool is None:
             return ToolResult.error(f"Unknown tool {name!r}. Available: {', '.join(self._tools)}.")
 
-        # Strict mode doesn't enforce limits such as "at most 3", so check here too.
+        # No provider enforces every limit, such as "at most 3", so check here too.
         try:
             tool_input = tool.input_model.model_validate(raw_input)
         except ValidationError as error:
@@ -84,12 +75,12 @@ class Toolbox:
 
 
 def _input_schema(model: type[BaseModel]) -> dict[str, Any]:
-    """The strict JSON schema for a tool input, with every `$ref` expanded in place.
+    """The JSON schema for a tool input, with every `$ref` expanded in place.
 
     Claude understands `$ref`, but Gemma through Ollama never saw the fields behind
     it. Our models are not recursive, so expanding always ends.
     """
-    schema = transform_schema(model)
+    schema = model.model_json_schema()
     definitions = schema.pop("$defs", {})
 
     def expand(node: Any) -> Any:
@@ -97,11 +88,12 @@ def _input_schema(model: type[BaseModel]) -> dict[str, Any]:
             return [expand(part) for part in node]
         if not isinstance(node, dict):
             return node
-        siblings = {key: expand(value) for key, value in node.items() if key != "$ref"}
         if "$ref" not in node:
-            return siblings
-        target = definitions[node["$ref"].removeprefix("#/$defs/")]
-        return {**expand(target), **siblings}
+            return {key: expand(value) for key, value in node.items()}
+        target = expand(definitions[node["$ref"].removeprefix("#/$defs/")])
+        # The description of this use says more than the one of the shared type.
+        own = {"description": node["description"]} if "description" in node else {}
+        return {**target, **own}
 
     expanded: dict[str, Any] = expand(schema)
     return expanded

@@ -7,8 +7,7 @@ import pytest
 
 from conftest import FakeListingSource, make_listing
 from mercari_shopper.agent import ShoppingAgent
-from mercari_shopper.config import load_settings
-from mercari_shopper.llm import MessagesApiModel
+from mercari_shopper.config import create_model, load_settings
 from mercari_shopper.tools import Toolbox
 
 pytestmark = pytest.mark.local
@@ -21,7 +20,7 @@ def test_gemma_finishes_with_valid_picks() -> None:
         make_listing("m3", name="SONY WF-1000XM4 ワイヤレスイヤホン", price_yen=9500),
         make_listing("m4", name="SONY WF-C700N ワイヤレスイヤホン", price_yen=7000),
     )
-    model = MessagesApiModel.from_settings(load_settings({"MERCARI_SHOPPER_PROVIDER": "ollama"}))
+    model = create_model(load_settings({"MERCARI_SHOPPER_PROVIDER": "ollama"}))
     reply = ShoppingAgent(model, Toolbox.for_source(source)).ask(
         "Find me Sony wireless earbuds under 10,000 yen."
     )

@@ -9,9 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from evals.cases import CASES
 from evals.report import describe, meets_bar, save, summarise
 from evals.runner import CaseResult, run_case
-from mercari_shopper.config import load_settings
+from mercari_shopper.config import create_model, load_settings
 from mercari_shopper.errors import AgentError
-from mercari_shopper.llm import MessagesApiModel
 
 
 def main() -> int:
@@ -24,7 +23,7 @@ def main() -> int:
     results: list[CaseResult] = []
     try:
         settings = load_settings()
-        model = MessagesApiModel.from_settings(settings)
+        model = create_model(settings)
         for case in cases:
             for _ in range(args.trials):
                 results.append(run_case(case, model))
