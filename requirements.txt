@@ -2,5 +2,5 @@
 anthropic>=2.25,<3        # Official Claude SDK: Messages API with tool use
 playwright>=1.66,<2       # Headless browser: Mercari results are rendered client-side
 pydantic>=2.14,<3         # Typed models; validates tool inputs and scraped data
-python-dotenv>=1.2,<2     # Loads settings from .env
+python-dotenv>=1.2,<2     # Loads ANTHROPIC_API_KEY from .env
 rich>=15,<16              # Terminal output for progress and recommendations

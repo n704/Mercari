@@ -55,7 +55,6 @@ See `docs/decisions/0001-mercari-data-access.md`.
 
 ## Claude API
 - The model comes from `MERCARI_SHOPPER_MODEL`, default `claude-sonnet-5-6`. For development, `MERCARI_SHOPPER_PROVIDER=ollama` uses local Gemma through the same SDK. See `docs/decisions/0002-local-development-model.md`.
-- Without `ANTHROPIC_API_KEY`, the SDK uses the sign-in from `ant auth login`, so a Claude run can cost money even when no key is set.
 - Write prompts for Claude. Don't add workarounds for Gemma.
 - Forced `tool_choice`, `temperature`, `budget_tokens`, and assistant prefill all return 400 on this model.
 - Message history is append-only: send each reply's `raw` content back unchanged, thinking blocks included.

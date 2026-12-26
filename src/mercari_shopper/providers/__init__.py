@@ -15,9 +15,8 @@ from mercari_shopper.providers.base import ChatModel
 @dataclass(frozen=True)
 class Provider:
     default_model: str
-    key_variable: str | None  # the environment variable with its API key, if it uses one
-    # Takes the model name and API key. Raises `ConfigurationError` without usable credentials.
-    create: Callable[[str, str | None], ChatModel]
+    key_variable: str | None  # the environment variable with its API key, if it needs one
+    create: Callable[[str, str | None], ChatModel]  # takes the model name and API key
 
 
 DEFAULT_PROVIDER = "anthropic"

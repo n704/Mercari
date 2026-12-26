@@ -15,19 +15,15 @@ The model decides what to do through tool calling, in a loop written by hand on 
 
 ## Setup
 
-You need Python 3.10 or later and a [Claude Console](https://platform.claude.com/) account, which pays for the model.
+You need Python 3.10 or later and an [Anthropic API key](https://platform.claude.com/).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 playwright install --only-shell chromium   # headless browser, about 100 MB
+cp .env.example .env                 # then add your ANTHROPIC_API_KEY to .env
 ```
-
-Then give the app access to Claude in one of two ways:
-
-- **Sign in:** install the [`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) and run `ant auth login`. The app finds the saved sign-in, so no key or `.env` file is needed.
-- **API key:** run `cp .env.example .env` and add your `ANTHROPIC_API_KEY` to `.env`. If both are present, the key is used.
 
 On Linux, Chromium may also need system packages: `playwright install-deps chromium`.
 
@@ -37,7 +33,7 @@ Set these in `.env` or as environment variables.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | none | Claude API key. Not needed after `ant auth login` |
+| `ANTHROPIC_API_KEY` | none | Required for Claude |
 | `MERCARI_SHOPPER_MODEL` | `claude-sonnet-5-6` | Use a different model |
 | `MERCARI_SHOPPER_PROVIDER` | `anthropic` | `ollama` uses a free local model, for development only |
 

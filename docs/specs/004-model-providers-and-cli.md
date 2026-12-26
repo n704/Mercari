@@ -50,9 +50,6 @@ Our own loop with one adapter per provider avoids both problems.
 - [x] AC18. Gemma completes one English and one Japanese request on live Mercari from the command line, and `pytest -m local` passes.
 - [x] AC19. Claude completes the same two requests. This also covers spec 003 AC14.
 
-**Added after approval, at the user's request (2026-12-26)**
-- [x] AC20. Given no `ANTHROPIC_API_KEY`, then Claude uses the sign-in saved by `ant auth login`. A key wins if both exist. With neither, or with a sign-in that is broken or expired, one clear message says how to fix it.
-
 Gemma's answers are not judged here. Claude's eval results are in spec 003.
 
 ## Design
@@ -136,8 +133,8 @@ Tasks 1 to 7 need no API key.
 - **Terminal differences:** Japanese text is wide, so columns can misalign. The layout uses blocks rather than tables with narrow columns.
 
 ## Notes / deviations
-- **AC20:** the official SDK reads and renews the `ant` sign-in itself, so the app never runs the `ant` program. Tests hide the computer's real sign-in, so they can't spend money.
-- **First Claude run (2026-12-26):** the English request returned three valid picks in 40 seconds. It used 8 input, 9,236 cache read, 10,289 cache write, and 1,568 output tokens, about $0.04. The Japanese request later also returned three valid picks, for about $0.03. A third run, with the `ant` sign-in hidden, showed that an API key works.
+- **Tried and removed (2026-12-26):** using the sign-in saved by `ant auth login` when there is no API key. Removed at the user's request, so the key is required again. This also makes clear which account pays. The SDK would use that sign-in by itself, so a test checks that the app stops first.
+- **First Claude run (2026-12-26):** the English request returned three valid picks in 40 seconds. It used 8 input, 9,236 cache read, 10,289 cache write, and 1,568 output tokens, about $0.04. The Japanese request later also returned three valid picks, for about $0.03. A third run confirmed that the API key works.
 - **AC2:** besides the permanent test, the four requests of a run with the real tools were compared before and after the refactor. They were identical.
 - **Gemma's file is smaller than planned:** it sends the same request as Claude, because Ollama ignores what it doesn't support. Only the address, key, and help messages differ.
 - **Added:** a prompt rule to write plain text, because the terminal showed raw Markdown. Claude's request is otherwise unchanged.

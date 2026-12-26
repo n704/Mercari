@@ -1,5 +1,9 @@
 """Spec 003 AC1 and AC2: settings."""
 
+import json
+from pathlib import Path
+
+import anthropic
 import pytest
 
 from mercari_shopper.config import load_settings
@@ -35,15 +39,35 @@ def test_model_can_be_overridden() -> None:
     assert load_settings(env).model == "other"
 
 
-@pytest.mark.parametrize("env", [{}, {"ANTHROPIC_API_KEY": ""}])
-def test_the_key_is_optional(env: dict[str, str]) -> None:
-    """The adapter then looks for an `ant` sign-in."""
-    assert load_settings(env).api_key is None
+@pytest.mark.parametrize(
+    ("env", "hint"),
+    [
+        ({}, "ANTHROPIC_API_KEY"),
+        ({"ANTHROPIC_API_KEY": ""}, "ANTHROPIC_API_KEY"),
+        ({"MERCARI_SHOPPER_PROVIDER": "openai"}, "anthropic or ollama"),
+    ],
+)
+def test_wrong_settings_say_what_to_set(env: dict[str, str], hint: str) -> None:
+    with pytest.raises(ConfigurationError, match=hint):
+        load_settings(env)
 
 
-def test_unknown_provider_lists_the_known_ones() -> None:
-    with pytest.raises(ConfigurationError, match="anthropic or ollama"):
-        load_settings({"MERCARI_SHOPPER_PROVIDER": "openai"})
+def test_a_saved_sign_in_does_not_replace_the_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The SDK would use the files left by `ant auth login`, and bill that account."""
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path))
+    for folder, content in {
+        "configs": {"authentication": {"type": "user_oauth"}},
+        "credentials": {"access_token": "sign-in-token"},
+    }.items():
+        (tmp_path / folder).mkdir(mode=0o700)
+        path = tmp_path / folder / "default.json"
+        path.write_text(json.dumps(content), encoding="utf-8")
+        path.chmod(0o600)
+    assert anthropic.Anthropic().credentials is not None  # the SDK does find it
+    with pytest.raises(ConfigurationError, match="ANTHROPIC_API_KEY"):
+        load_settings({})
 
 
 def test_options_win_over_the_environment() -> None:
