@@ -238,6 +238,22 @@ request -> cli.py -> agent.py (the loop) <-> providers/ -> Claude, or local Gemm
                     scraper.py -> headless browser -> Mercari Japan
 ```
 
+### Main design decisions
+
+| Decision | Alternatives considered | Why | Trade-off |
+|---|---|---|---|
+| Write the tool-calling loop by hand | An agent framework, or the Claude Agent SDK | The brief bans high-level agent frameworks and asks for tool calling. The Agent SDK runs the loop itself, which comes close to that ban. | We handle stop reasons, errors, and limits ourselves |
+| Read Mercari through a headless browser | Plain HTTP with an HTML parser, calling Mercari's API directly, or CSS selectors | The HTML holds no listings, a simple API call was refused, and selectors break easily | Slower, and needs a browser download of about 100 MB |
+| Search first, then open a shortlist | One tool that searches and opens everything | The model compares many items cheaply and reads only the best ones | An item it doesn't open can't be recommended |
+| Check picks in code before showing them | Trusting the model's final text | Prices and links can't be invented, and sold or over-budget items are rejected | An extra step when a pick is rejected |
+| Put each model provider behind one interface | Using Anthropic's types everywhere, or a library such as LiteLLM | Another model needs one adapter, and the tool calling stays visible | A little more code |
+| Use Claude Sonnet, with local Gemma for development | Claude for everything, or only scripted replies | Experiments are free, and still show how a real model behaves | Good results on Gemma don't prove anything about Claude |
+| Grade the evals with code | Another model as the judge | Results are repeatable and cost nothing to grade | The quality of the written reasons must be judged by hand |
+
+The full reasoning is in [docs/decisions](docs/decisions/) and the [specs](docs/specs/).
+
+### In more detail
+
 **The model judges, and code enforces the facts.** Whether an item suits you is a judgement, so the model makes it. The rest is checked in code: a pick is rejected unless the agent opened it for this request, it is still on sale, and it is within the budget. Rejected picks go back to the model to fix. Names, prices, and links come from Mercari's data rather than the model's text.
 
 **Three tools.** Search returns up to 20 short listings, so the model can compare many items cheaply. Full details are loaded only for a shortlist, with at most 8 per request to limit waiting time. Presenting recommendations is itself a tool, so that picks arrive in a structure that can be checked.
