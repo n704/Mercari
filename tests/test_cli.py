@@ -9,7 +9,7 @@ import pytest
 
 from conftest import FakeListingSource, ScriptedModel, call, make_listing, make_reply
 from mercari_shopper import cli
-from mercari_shopper.config import Settings
+from mercari_shopper.config import Settings, create_model
 from mercari_shopper.errors import (
     BlockedError,
     BrowserUnavailableError,
@@ -145,13 +145,16 @@ def test_failures_are_explained(setup: Setup, capsys: Capture, error: Exception,
     assert setup.mercari.closed
 
 
-def test_missing_key_is_reported_first(
+def test_missing_credentials_are_reported_first(
     setup: Setup, capsys: Capture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    monkeypatch.setattr(cli, "create_model", create_model)
+    monkeypatch.setattr(cli, "MercariScraper", lambda: pytest.fail("the browser was started"))
     assert cli.main(["x"]) == 1
-    assert "ANTHROPIC_API_KEY is not set" in capsys.readouterr().err
-    assert setup.settings == []
+    error = capsys.readouterr().err
+    assert "ant auth login" in error
+    assert "ANTHROPIC_API_KEY" in error
 
 
 def test_conversation_survives_a_passing_problem(setup: Setup, capsys: Capture) -> None:

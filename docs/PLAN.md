@@ -82,7 +82,7 @@ Spec: `docs/specs/003-agent-loop-and-evals.md`
 - [x] Settings: Claude Sonnet by default, local Gemma for development
 - [x] Evals: eight cases on fixed listings, graded by code, for either model
 
-**Still open:** the Claude run and Claude evals, which need an API key.
+**Still open:** the Claude evals.
 
 **Done when:** tests with a scripted fake client cover a normal run, a tool-error recovery, a rejected recommendation, a clarifying question, and the turn limit; one live run returns 3 valid picks; and Claude Sonnet passes the evals.
 
@@ -97,7 +97,7 @@ Files: `providers/`, `cli.py`, `render.py`, `main.py`
 - [x] Reply in the user's language
 - [x] Clear messages for a missing API key, a missing browser, and no results
 
-**Still open:** the same two requests on Claude, which need an API key.
+**Still open:** the Japanese request on Claude. The English one works.
 
 **Done when:** English and Japanese requests both work end to end from the command line.
 

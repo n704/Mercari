@@ -26,6 +26,14 @@ from mercari_shopper.providers.base import (
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+@pytest.fixture(autouse=True)
+def no_real_sign_in(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Hide this computer's `ant` sign-in and keys, so that no test can spend money."""
+    for name in ("API_KEY", "AUTH_TOKEN", "PROFILE", "FEDERATION_RULE_ID"):
+        monkeypatch.delenv(f"ANTHROPIC_{name}", raising=False)
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", str(tmp_path / "anthropic"))
+
+
 @pytest.fixture
 def load_fixture() -> Callable[[str], Any]:
     """Return a fresh copy each time, so tests can modify it freely."""

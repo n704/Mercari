@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import anthropic
 from anthropic import transform_schema
+from anthropic.lib.credentials import WorkloadIdentityError
 from anthropic.types import Message as ApiMessage
 from anthropic.types import MessageParam, ToolParam
 
@@ -73,9 +74,15 @@ class MessagesApiModel:
             raise ModelUnavailableError(
                 f"Could not reach the model. {self._hints.unreachable}"
             ) from error
-        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as error:
+        except (
+            anthropic.AuthenticationError,
+            anthropic.PermissionDeniedError,
+            # A saved sign-in that is unreadable, or has expired and can't be renewed.
+            anthropic.CredentialsError,
+            WorkloadIdentityError,
+        ) as error:
             raise ModelUnavailableError(
-                f"The API key was rejected. {self._hints.rejected_key}"
+                f"The API key or sign-in was rejected. {self._hints.rejected_key}"
             ) from error
         except anthropic.NotFoundError as error:
             raise ModelUnavailableError(

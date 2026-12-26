@@ -41,15 +41,12 @@ def load_settings(
     env_model = env.get("MERCARI_SHOPPER_MODEL") if name == env_provider.strip().lower() else None
     model = model or env_model or chosen.default_model
 
-    if chosen.key_variable is None:
-        return Settings(name, model)
-    api_key = env.get(chosen.key_variable)
-    if not api_key:
-        raise ConfigurationError(
-            f"{chosen.key_variable} is not set. Copy .env.example to .env and add your key."
-        )
-    return Settings(name, model, api_key)
+    # A missing key is not an error here: only the adapter knows if there is
+    # another way to sign in.
+    api_key = env.get(chosen.key_variable) if chosen.key_variable else None
+    return Settings(name, model, api_key or None)
 
 
 def create_model(settings: Settings) -> ChatModel:
+    """Connect to the chosen model, or raise `ConfigurationError` if there are no credentials."""
     return PROVIDERS[settings.provider].create(settings.model, settings.api_key)

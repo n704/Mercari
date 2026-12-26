@@ -35,17 +35,15 @@ def test_model_can_be_overridden() -> None:
     assert load_settings(env).model == "other"
 
 
-@pytest.mark.parametrize(
-    ("env", "hint"),
-    [
-        ({}, "ANTHROPIC_API_KEY"),
-        ({"ANTHROPIC_API_KEY": ""}, "ANTHROPIC_API_KEY"),
-        ({"MERCARI_SHOPPER_PROVIDER": "openai"}, "anthropic or ollama"),
-    ],
-)
-def test_wrong_settings_say_what_to_set(env: dict[str, str], hint: str) -> None:
-    with pytest.raises(ConfigurationError, match=hint):
-        load_settings(env)
+@pytest.mark.parametrize("env", [{}, {"ANTHROPIC_API_KEY": ""}])
+def test_the_key_is_optional(env: dict[str, str]) -> None:
+    """The adapter then looks for an `ant` sign-in."""
+    assert load_settings(env).api_key is None
+
+
+def test_unknown_provider_lists_the_known_ones() -> None:
+    with pytest.raises(ConfigurationError, match="anthropic or ollama"):
+        load_settings({"MERCARI_SHOPPER_PROVIDER": "openai"})
 
 
 def test_options_win_over_the_environment() -> None:
