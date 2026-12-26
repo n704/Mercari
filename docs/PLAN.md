@@ -104,12 +104,12 @@ Files: `providers/`, `cli.py`, `render.py`, `main.py`
 
 **Done when:** all automatic checks pass and the results are written up for the README.
 
-### Phase 6: Submission
+### Phase 6: Submission (ready to submit)
 - [x] README: overview, setup, usage with real output, design choices, potential improvements
-- [ ] Test setup from scratch on Python 3.10 using only the README
+- [x] Test setup from scratch on Python 3.10 (macOS) using only the README
 - [x] Code review of the whole project: nine problems found and fixed
 - [x] README: short section on the AI-assisted workflow, pointing to `AGENTS.md` and `docs/`
-- [ ] Build the ZIP from tracked files with `git archive`; confirm it includes the AI-development files and has no `.env`, `.venv`, or `.git`
+- [x] Build the ZIP from tracked files with `git archive`; confirm it includes the AI-development files and has no `.env`, `.venv`, or `.git`
 
 **Done when:** the unzipped copy installs and runs in a clean folder.
 

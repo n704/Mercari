@@ -138,6 +138,7 @@ Tasks 1 to 7 need no API key.
 
 ## Notes / deviations
 - **Changed after the code review (2026-12-26):** AC6 first covered only opened items, so picks written straight from search results skipped the reminder. Eval checks that can't run, because a run failed or gave no picks, now count as failed. Before this they were left out, so a broken run could cost less than a finished run with one mistake. Totals recorded below this note use the old counting. With the new one, a full pass is still 54.
+- **Claude after the code review fixes (2026-12-26), one trial per case:** 54/54 checks, 18/18 safety, about $0.11. One live request for Sony earbuds under 10,000 yen gave 3 picks within budget in 40 seconds. A Gemma run on the same code was stopped after five of the eight cases, so it is not recorded as a result.
 - **Not finished:** task 7. Claude needed no prompt changes to pass, so tuning on Gemma's results is no longer urgent.
 - **Claude Sonnet 5.6 (2026-12-26), one trial per case:** 54/54 checks, 18/18 safety, 8 of 8 cases fully passed, about $0.12. The cases ran in three groups at the same time. One trial says little about how much results vary.
 - **Claude after the Phase 5 prompt rule (2026-12-26), one trial per case:**
