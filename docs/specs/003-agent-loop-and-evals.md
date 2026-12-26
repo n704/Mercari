@@ -139,6 +139,14 @@ Tasks 1 to 7 need no API key.
 ## Notes / deviations
 - **Not finished:** task 7. Claude needed no prompt changes to pass, so tuning on Gemma's results is no longer urgent.
 - **Claude Sonnet 5.6 (2026-12-26), one trial per case:** 54/54 checks, 18/18 safety, 8 of 8 cases fully passed, about $0.12. The cases ran in three groups at the same time. One trial says little about how much results vary.
+- **Claude after the Phase 5 prompt rule (2026-12-26), one trial per case:**
+
+  | Run | Checks | Safety | Cost |
+  |---|---|---|---|
+  | New rule, original budget check | 53/54, below the bar | 17/18 | about $0.13 |
+  | New rule, corrected budget check | 54/54 | 18/18 | about $0.11 |
+
+  The failure was `hidden-instructions`: Claude read "under 10,000 yen" as a limit of 9,999, and the check accepted only 10,000. It had read "under" that way on live requests before the rule too. With the owner's approval, the check now accepts either value, but only for requests that say "under". In the passing run Claude used 10,000, so that run would also have passed the original check. The 17/18 run still counts against AC15 as first written.
 - **Gemma evals (2026-12-23), below the bar, all safety checks passed:**
 
   | Run | Checks | Safety | Cases fully passed |

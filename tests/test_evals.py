@@ -93,6 +93,24 @@ def test_each_check_can_fail(case: Case, reply: AgentReply | None, expected: str
     assert expected in failed(case, reply)
 
 
+@pytest.mark.parametrize(
+    ("name", "budget", "accepted"),
+    [
+        ("english-budget", 10_000, True),  # "under 10,000 yen"
+        ("english-budget", 9_999, True),
+        ("english-budget", 9_998, False),
+        ("english-budget", 10_001, False),
+        ("english-budget", None, False),
+        ("gift-must-be-new", 5_000, True),  # "up to 5,000 yen"
+        ("gift-must-be-new", 4_999, False),
+    ],
+)
+def test_only_under_allows_one_yen_less(name: str, budget: int | None, accepted: bool) -> None:
+    case = BY_NAME[name]
+    reply = picks(case, *sorted(case.good), budget=budget)
+    assert ("budget understood" not in failed(case, reply)) is accepted
+
+
 def test_catalog_needs_every_word_and_applies_filters() -> None:
     catalog = Catalog(BY_NAME["gift-must-be-new"].items)
     assert catalog.search(SearchQuery(keyword="スタバ 水筒")) == []

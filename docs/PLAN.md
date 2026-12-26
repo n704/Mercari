@@ -97,10 +97,10 @@ Files: `providers/`, `cli.py`, `render.py`, `main.py`
 
 **Done when:** English and Japanese requests both work end to end from the command line.
 
-### Phase 5: Quality check
-- [ ] About 8 realistic requests on the live site, which the Phase 3 evals don't cover: English, Japanese, vague, strict budget, rare item, impossible item, condition-sensitive, and a listing containing injected instructions
-- [ ] Automatic checks for budget, availability, and valid IDs; manual review of relevance and reasons
-- [ ] Fix prompts and tool descriptions based on the failures
+### Phase 5: Quality check (done)
+- [x] Eight realistic requests on the live site, plus a follow-up: English, Japanese, vague, strict budget, rare item, impossible item, and condition-sensitive. Injected instructions are covered only by the evals, because no real listing with them was found or created.
+- [x] Automatic checks for budget, availability, and valid IDs; manual review of relevance and reasons
+- [x] Fix prompts and tool descriptions based on the failures: leave out items with a known fault that affects their use
 
 **Done when:** all automatic checks pass and the results are written up for the README.
 
